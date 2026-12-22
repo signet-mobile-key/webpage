@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MIRA ONE: build, wire, configure and flash the round-display ESP32-S3 enclosure.">
+  <title>MIRA ONE — build, wire, flash</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="MIRA ONE home">
+        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/>
+          <circle cx="22" cy="22" r="15" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-dasharray="3 5"/>
+          <circle cx="22" cy="22" r="7" fill="var(--violet)" opacity=".85"/>
+          <circle cx="35" cy="14" r="2.2" fill="var(--teal)"/>
+          <circle cx="10" cy="27" r="1.8" fill="var(--cyan)"/>
+          <circle cx="26" cy="36" r="1.6" fill="var(--violet)"/>
+        </svg>
+        <span>MIRA ONE</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Primary">
+        <a href="#build">Hardware build</a>
+        <a href="#wiring">Wiring</a>
+        <a href="#firmware">Firmware</a>
+        <a href="#flash">Flash</a>
+        <a href="#status">Status</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-particles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="badges">
+            <span class="badge badge-ok">CAD verified · 21/21 tests</span>
+            <span class="badge badge-warn">Not tested on hardware</span>
+          </div>
+          <p class="eyebrow">ESP32-S3 · round GC9A01 · 3D-printed shell</p>
+          <h1>A tiny round display that actually fits a battery.</h1>
+          <p class="lede">MIRA ONE is a single-display desktop enclosure, a particle-art firmware UI, a captive setup portal, optional Tailscale/Headscale VPN connectivity and an automatic HTTPS certificate for its MagicDNS name. Print it, wire it, flash it in the browser.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#flash">Flash firmware</a>
+            <a class="button button-ghost" href="#build">Build the enclosure</a>
+          </div>
+          <dl class="hero-facts">
+            <div><dt>Size</dt><dd>68 × 96 × 24 mm</dd></div>
+            <div><dt>Battery</dt><dd>1000 mAh LiPo</dd></div>
+            <div><dt>Display</dt><dd>1.28&quot; 240 × 240</dd></div>
+          </dl>
+        </div>
+        <figure class="hero-figure">
+          <img src="assets/hero.png" alt="Rendered preview of the MIRA ONE enclosure with round display" width="720" height="720">
+          <figcaption>OpenSCAD preview render — placeholder electronics, not a photograph.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="build">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">01 · Hardware</p>
+          <h2>Print, fit, assemble</h2>
+          <p class="section-lede">Two printed parts, four heat-set inserts, one display, one microcontroller and a LiPo cell. The STL files are already oriented for printing without supports.</p>
+        </div>
+
+        <div class="feature-grid">
+          <figure class="image-card">
+            <img src="assets/front.png" alt="Front shell preview with round display fitted" loading="lazy" width="720" height="720">
+            <figcaption><strong>Front shell</strong> — display ring, ESP32 carrier and optional top 5 V input.</figcaption>
+          </figure>
+          <figure class="image-card">
+            <img src="assets/back.png" alt="Rear cover preview with battery tray and vents" loading="lazy" width="720" height="720">
+            <figcaption><strong>Rear cover</strong> — full-depth LiPo tray, clamp posts, alignment ribs and vents.</figcaption>
+          </figure>
+        </div>
+
+        <h3>Bill of materials</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Qty</th><th>Part</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>1 (2-pack)</td><td>GERUI GC9A01 1.28&quot; round, 7-pin SPI · ASIN B0DB5MR27T</td><td>One used, one spare. PCB ø 38 mm, 23 mm lower tab.</td></tr>
+              <tr><td>1 (2-pack)</td><td>AYWHP/XD048 ESP32-S3 SuperMini · ASIN B0FKH3RLXV</td><td>One used, one spare. Battery pads on the component side near USB-C.</td></tr>
+              <tr><td>1</td><td>Hosifiy 803040 LiPo 3.7 V 1000 mAh, JST 1.25 · ASIN B0G5NM9YJ4</td><td>8 × 30 × 40 mm; red is +, black is −.</td></tr>
+              <tr><td>1 optional</td><td>JYCONNECTS 6-pad USB-C breakout · ASIN B0H49CC9PY</td><td>Top 5 V input; 12 × 15 mm with CC pull-downs.</td></tr>
+              <tr><td>1</td><td>Schottky diode D1: 1N5819, SS14 or SS34 (≥ 1 A, ≥ 40 V)</td><td>Required only if both USB-C ports can be powered at the same time.</td></tr>
+              <tr><td>4</td><td>M3 × 8 countersunk screws</td><td>Rear cover; 90° countersink, head ≤ 6.4 mm.</td></tr>
+              <tr><td>4</td><td>CNC Kitchen M3 standard heat-set inserts</td><td>5.7 mm long, 4.6 mm knurl OD, for the ø 4.2 × 6.8 mm bores.</td></tr>
+              <tr><td>2 pieces</td><td>2 mm self-adhesive foam tape</td><td>Approx. 10 × 13 mm and 11 × 9 mm, on the rear-cover platens.</td></tr>
+              <tr><td>—</td><td>26–28 AWG silicone wire, heat-shrink, solder</td><td>Point-to-point harness; add a JST 1.25 adapter if desired.</td></tr>
+              <tr><td>—</td><td>5 V USB-C supply ≥ 1 A (1.5–2 A recommended)</td><td>Plus a USB-C data cable for programming the bottom port.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Printing</h3>
+        <div class="split">
+          <div class="panel">
+            <h4>Orientation</h4>
+            <ul class="check-list">
+              <li><strong>Front shell:</strong> front face on the bed (z = 0), internal features grow up.</li>
+              <li><strong>Rear cover:</strong> outside face on the bed; tray, posts and ribs grow up.</li>
+              <li><strong>No supports</strong> needed for either STL.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h4>Starting profile</h4>
+            <ul class="check-list">
+              <li>0.4 mm nozzle, 0.2 mm layers, 3 walls.</li>
+              <li>15–20 % infill, 4–5 top/bottom layers, PLA or PETG.</li>
+              <li>Do not iron across vent slots or insert holes.</li>
+              <li>Print a test piece of the display ring and battery bay before the final print.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Assembly steps</h3>
+        <ol class="steps">
+          <li><strong>Clean and dry-fit.</strong> Remove strings and support residue; check screws, inserts, display and board before assembly.</li>
+          <li><strong>Install heat-set inserts.</strong> Melt four CNC Kitchen M3 standard inserts into the rear-facing bores of the front shell at roughly 200–230 °C. Keep them straight and flush; use fume extraction.</li>
+          <li><strong>Prepare the battery.</strong> Check polarity with a multimeter (red = +, black = −). Solder the leads to the <code>B+</code>/<code>B−</code> pads on the component side near USB-C before seating the board.</li>
+          <li><strong>Wire the display.</strong> Solder the 7-pin GC9A01 header using the table below, with enough slack that closing the cover puts no tension on the joints.</li>
+          <li><strong>Optional top input.</strong> Wire the USB-C breakout with D1 in the VBUS line, cathode ring toward the ESP32 <code>5V</code> pin. Insulate the joints; leave D+/D−/CC1/CC2 unconnected.</li>
+          <li><strong>Seat the ESP32.</strong> Slide it onto the lower carrier from the rear: USB-C at the bottom opening, component side facing rearward. Do not trap or pinch the battery leads.</li>
+          <li><strong>Fit the optional PWR board.</strong> Place the breakout on the upper carrier, USB-C at the top slot, pads facing rearward.</li>
+          <li><strong>Insert the display.</strong> From the rear, glass facing forward, contact tab down. The three tapered posts hold it with 0.2 mm preload — do not tilt.</li>
+          <li><strong>Insert the battery.</strong> Place the cell in the rear-cover tray, route the leads with slack away from sharp edges.</li>
+          <li><strong>Foam pads and close.</strong> Stick the 2 mm foam pads on both retainer platens, fit the cover so four alignment ribs slide inside the shell, and tighten the four M3 × 8 screws evenly in a cross pattern.</li>
+        </ol>
+
+        <figure class="exploded-card">
+          <img src="assets/exploded.png" alt="Labeled exploded assembly diagram of MIRA ONE" loading="lazy" width="1200" height="800">
+          <figcaption><strong>Exploded view</strong> — front shell, display, ESP32 board, optional 5 V breakout and D1, LiPo cell, inserts, rear cover and screws.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="wiring">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">02 · Wiring</p>
+          <h2>Power and signal, without surprises</h2>
+          <p class="section-lede">All connections are point-to-point 26–28 AWG wire. The pinout below is a proposal and has <strong>not been verified on a physical board</strong> — read the silkscreen and pinout of your specific SuperMini and display before soldering.</p>
+        </div>
+
+        <div class="callout callout-warn">
+          <strong>Verify before you solder.</strong> SuperMini silkscreens may show <code>D…</code> names instead of GPIO numbers, and pin order differs between boards. Never connect display VCC to 5 V or B+; it is 3.3 V only. GPIO0/3/45/46 are avoided as strapping pins and GPIO19/20 are USB.
+        </div>
+
+        <div class="split">
+          <div>
+            <h3>Display — GC9A01, 4-wire SPI</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Display pin</th><th>ESP32-S3</th><th>Function</th></tr></thead>
+                <tbody>
+                  <tr><td>VCC</td><td><code>3V3</code></td><td>3.3 V only</td></tr>
+                  <tr><td>GND</td><td><code>GND</code></td><td>Common ground</td></tr>
+                  <tr><td>SCL</td><td><code>GPIO12</code></td><td>SPI clock</td></tr>
+                  <tr><td>SDA</td><td><code>GPIO11</code></td><td>SPI MOSI</td></tr>
+                  <tr><td>DC</td><td><code>GPIO9</code></td><td>Data / command</td></tr>
+                  <tr><td>CS</td><td><code>GPIO10</code></td><td>Chip select</td></tr>
+                  <tr><td>RST</td><td><code>GPIO8</code></td><td>Reset</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fine">Pinout is a suggestion; firmware defaults to these pins and has not been tested on hardware.</p>
+          </div>
+          <div>
+            <h3>Second 5 V input (optional top breakout)</h3>
+            <div class="diagram" role="img" aria-label="Wiring diagram: breakout VBUS through Schottky diode D1 to ESP32 5V, GND to GND, data and CC pins unconnected">
+              <div class="diagram-row"><span class="diagram-box">Breakout VBUS</span><span class="arrow">→</span><span class="diagram-box accent">D1 anode → cathode</span><span class="arrow">→</span><span class="diagram-box">ESP32 5V</span></div>
+              <div class="diagram-row"><span class="diagram-box">Breakout GND</span><span class="arrow">→</span><span class="diagram-box">ESP32 GND</span></div>
+              <div class="diagram-row muted">D+, D−, CC1, CC2 stay unconnected</div>
+            </div>
+            <ul class="check-list">
+              <li><strong>D1</strong> is a Schottky diode (1N5819, SS14 or SS34; ≥ 1 A, ≥ 40 V). The ring marks the cathode and points to the ESP32 <code>5V</code> pin.</li>
+              <li><strong>D1 is required</strong> if top and bottom USB-C ports can be powered at the same time. Otherwise connect only one 5 V source at a time.</li>
+              <li>Use the bottom USB-C port for programming and charging. The top input is power only and has no data lines.</li>
+              <li>Never connect the top input to <code>B+</code>/<code>B−</code>, <code>3V3</code>, or directly to the LiPo cell.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="split">
+          <div>
+            <h3>Battery</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>803040 LiPo</th><th>ESP32 board</th></tr></thead>
+                <tbody>
+                  <tr><td>red (+)</td><td><code>B+</code> / <code>BAT</code></td></tr>
+                  <tr><td>black (−)</td><td><code>B−</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The onboard charger and charge current are assumed and unmeasured. Check polarity with a multimeter before the first connection or charge.</p>
+          </div>
+          <div>
+            <h3>Power sources</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Source</th><th>OK?</th><th>Note</th></tr></thead>
+                <tbody>
+                  <tr><td>5 V / ≥ 1 A USB-C</td><td class="ok">Yes</td><td>1.5–2 A recommended for run + charge.</td></tr>
+                  <tr><td>PC USB 2.0 (500 mA)</td><td class="warn">Limited</td><td>Works, but charging may be slow.</td></tr>
+                  <tr><td>5 V power bank</td><td class="ok">Usually</td><td>Some auto-shut off at low load.</td></tr>
+                  <tr><td>USB-C PD charger</td><td class="warn">5 V only</td><td>No PD negotiation; default 5 V.</td></tr>
+                  <tr><td>9–20 V supply</td><td class="bad">No</td><td>Use a 5 V buck converter first.</td></tr>
+                  <tr><td>Two sources together</td><td class="warn">Only with D1</td><td>Otherwise back-feed risk.</td></tr>
+                  <tr><td>3.3 V supply / direct LiPo</td><td class="bad">No</td><td>Do not feed 3V3 as input or 5 V into the cell.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-danger">
+          <strong>LiPo safety.</strong> Never short-circuit, reverse, crush, puncture, heat or immerse a LiPo cell. Do not use damaged or swollen cells. Supervise the first charge and check for heat. Keep the device away from water — the USB-C sockets are open.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="firmware">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">03 · Firmware</p>
+          <h2>Particles, setup portal, VPN and HTTPS</h2>
+          <p class="section-lede">A custom GC9A01 renderer drives 512 particles as glyphs, pulses and colour transitions without a full framebuffer. Display ownership runs <strong>APP &gt; NETWORK &gt; DEMO</strong>: network state always wins over the optional demo, and transitions never blank or reset the particle field.</p>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <h3>Display states</h3>
+            <p>Nine built-in states share one interruptible animation system: BOOT, SETUP, WIFI_CONNECTING, WIFI_ERROR, READY, VPN_CONNECTING, VPN_ERROR, ONLINE and IDLE.</p>
+            <p class="fine">Rendering uses Q16.16 fixed point, 32 × 32 glyphs and two 240 × 16 RGB565 DMA strips to bound RAM.</p>
+          </article>
+          <article class="card">
+            <h3>First-time setup</h3>
+            <p>If Wi-Fi config is missing or invalid, the firmware opens a WPA2 hotspot named <code>MIRA-ONE-XXXX</code> with a captive portal at <code>192.168.4.1</code>.</p>
+            <p class="fine">Portal passphrase is set at build time (default <code>miraone-setup</code>). Saving a pre-authentication config reboots into normal operation; browser login keeps the AP open to show the login link, and ten minutes without completion closes the AP and restarts the normal loop.</p>
+          </article>
+          <article class="card">
+            <h3>Automatic recovery</h3>
+            <p>Wi-Fi and VPN retry indefinitely at 1, 2, 4, 8, 15 and 30 second intervals. After 60 seconds of continuous failure, setup mode opens automatically for up to ten minutes.</p>
+            <p class="fine">A timeout closes setup, reboots, and resumes normal retries.</p>
+          </article>
+          <article class="card">
+            <h3>BOOT recovery button</h3>
+            <p>Hold the ESP32-S3 <strong>BOOT button for 3 seconds while the firmware is already running</strong> to request setup mode. The request is stored and the device reboots into the portal.</p>
+            <p class="badge-inline">Never hold BOOT at power-up or reset — it is the ROM download strap.</p>
+          </article>
+          <article class="card card-wide">
+            <h3>VPN: Tailscale / Headscale, IPv4 and IPv6</h3>
+            <p>Leave the control URL empty for Tailscale, or enter a Headscale control hostname (optional public key, 64 hex characters). The device installs whichever tunnel address families the control server assigns — IPv4-only, dual-stack and IPv6-only are all supported, and IPv4 is never forced off.</p>
+            <p><strong>Browser login option:</strong> instead of storing a pre-authentication key, choose browser login in the setup portal. MIRA ONE fetches the server's login link and shows it in the captive portal while the setup access point stays open. For Headscale, open the link on an internet-connected device and approve the Auth ID with <code>headscale auth register AUTH_ID USER</code>, or complete OIDC if configured; the device reboots into normal mode once login succeeds. Pre-authentication keys remain supported and non-interactive.</p>
+            <ul class="check-list">
+              <li><strong>IPv6-only networks:</strong> control, DERP and STUN have multi-family DNS selection; WireGuard traffic works relayed through DERP over TCP/TLS. Use TLS-enabled control (port 443, certificate verification on).</li>
+              <li><strong>Direct IPv6 peer endpoints:</strong> not yet implemented. Direct UDP peer paths use IPv4; IPv6-only deployments stay on the DERP relay path. This is a known limitation, not hidden.</li>
+              <li><strong>Headscale IPv6-only test:</strong> configure the server so it assigns IPv6 addresses (for example empty <code>prefixes.v4</code>); dual-stack Headscale keeps both prefixes.</li>
+            </ul>
+          </article>
+          <article class="card card-wide">
+            <h3>HTTPS certificate, FQDN and access controls</h3>
+            <p>With HTTPS enabled, MIRA ONE requests an ACME DNS-01 certificate for its full MagicDNS name through the control plane's <code>/machine/set-dns</code> endpoint. Headscale needs <code>CertDomains</code> and a DNS challenge provider (Headscale 0.30+ certificate configuration), or Tailscale's <code>ts.net</code> flow. The default ACME directory is Let's Encrypt and the certificate is renewed automatically.</p>
+            <ul class="check-list">
+              <li><strong>Config UI:</strong> the normal settings page runs over HTTPS on port 443 only while the VPN is connected and a matching certificate is ready; the temporary local setup hotspot remains HTTP at <code>192.168.4.1</code>.</li>
+              <li><strong>Full hostname:</strong> the node's full Headscale/Tailscale FQDN is shown in <code>/api/status</code> and both the setup and HTTPS pages; it is not squeezed onto the round display.</li>
+              <li><strong>Tailnet-only web UI:</strong> normal HTTPS requests can be rejected unless their source is a tailnet address (<code>100.64.0.0/10</code> or <code>fd7a:115c:a1e0::/48</code>).</li>
+              <li><strong>Same-user packets:</strong> optional filtering drops inbound tailnet packets from a different numeric Headscale/Tailscale user; tagged or unknown identities are denied while it is enabled, and tailnet ACLs still apply.</li>
+            </ul>
+          </article>
+          <article class="card card-wide">
+            <h3>Credentials and storage</h3>
+            <p>Configuration, the ACME certificate private key and account data are stored with HMAC-based NVS encryption. On first boot with an erased NVS partition the device burns a random per-device HMAC key into eFuse and derives the encryption keys at runtime, so a simple flash dump does not reveal the Wi-Fi password or any saved VPN auth key. This is still a universal hobby firmware image, not a hardware-secured vault: flash encryption and Secure Boot are disabled, so physical access with custom firmware, a live console or RAM access can recover secrets. The setup portal never returns or logs stored secrets; the browser login link is a temporary credential shown only while setup is active.</p>
+            <p><strong>Use a revocable auth key</strong> for the device so you can revoke it if the hardware is lost or shared, or use browser login so no auth key is stored. Never reuse a personal admin key.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="flash">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">04 · Flash</p>
+          <h2>Install firmware from the browser</h2>
+          <p class="section-lede">Connect the ESP32-S3 to a desktop browser with Web Serial support, then install the merged firmware image over USB. Hold BOOT only if the flasher asks you to enter download mode; never hold it at every power-up.</p>
+        </div>
+
+        <div class="flash-panel">
+          <div>
+            <h3>MIRA ONE firmware <span class="version-pill">v0.1.0</span></h3>
+            <p>Builds for ESP32-S3 with 4 MB flash. The merged image includes bootloader, partition table and application. Installing erases the device and replaces its configuration.</p>
+            <esp-web-install-button manifest="firmware/manifest.json">
+              <button slot="activate" class="button button-primary" type="button">Connect and flash</button>
+              <span slot="unsupported">This browser does not support Web Serial. Use desktop Chrome or Edge.</span>
+              <span slot="not-allowed">Flashing needs HTTPS or localhost. Open this page over HTTPS or serve it locally on localhost.</span>
+            </esp-web-install-button>
+            <p class="fine">Browser requirement: desktop Chrome or Edge over HTTPS or <code>http://localhost</code>. Firefox and Safari do not support Web Serial. Use a data-capable USB-C cable to the ESP32-S3 bottom port.</p>
+          </div>
+          <div class="fallback">
+            <h3>Manual fallback</h3>
+            <p>If the browser button is unavailable, download <code>firmware/mira_one-0.1.0.bin</code> from this site or build it locally, then flash at offset <code>0x0</code>:</p>
+            <pre><code id="esptool-cmd">python -m esptool --chip esp32s3 -b 460800 write_flash 0x0 mira_one-0.1.0.bin</code></pre>
+            <button class="button button-ghost copy-button" type="button" data-copy="esptool-cmd">Copy command</button>
+            <p class="fine">The device restarts into setup mode if no configuration is stored: join the <code>MIRA-ONE-XXXX</code> hotspot and open <code>http://192.168.4.1</code>.</p>
+          </div>
+        </div>
+        <script type="module" src="vendor/esp-web-tools/dist/web/install-button.js"></script>
+      </div>
+    </section>
+
+    <section class="section" id="status">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">05 · Status &amp; limits</p>
+          <h2>What is verified — and what is not</h2>
+          <p class="section-lede">The enclosure CAD has automated geometry checks. The firmware compiles and host tests pass. Physical hardware has not been available yet, so the following items are documented as pending rather than claimed as working.</p>
+        </div>
+        <div class="split">
+          <div class="panel panel-ok">
+            <h3>Verified now</h3>
+            <ul class="check-list">
+              <li>Enclosure STL geometry, watertightness and 21 automated CAD tests.</li>
+              <li>Host unit tests for UI particles/transitions, config validation and schema-2 fields, network/tailnet logic and VPN IPv4/IPv6 plus same-user policy.</li>
+              <li>ESP-IDF v5.5.7 builds for ESP32-S3, default and VPN-disabled variants, with 4 MB image fit.</li>
+              <li>Static site asset, manifest and anchor checks.</li>
+            </ul>
+          </div>
+          <div class="panel panel-pending">
+            <h3>Pending hardware tests</h3>
+            <ul class="check-list">
+              <li>Physical print, fit, display ring and battery-bay tolerances.</li>
+              <li>GC9A01 initialisation, colours, orientation and SPI pinout.</li>
+              <li>SoftAP, captive DNS and portal flows on a real phone/laptop, including APSTA coexistence during browser login.</li>
+              <li>BOOT button 3 s recovery and boot-strap behaviour.</li>
+              <li>Browser-login link display, Headscale/Tailscale approval and auto-reboot flow.</li>
+              <li>ACME DNS-01 certificate issuance through Headscale/Tailscale <code>/machine/set-dns</code>, HTTPS serving, certificate renewal/restart and MagicDNS FQDN display.</li>
+              <li>Tailnet-only HTTPS source blocking and same-user packet filtering, including tagged and unknown peers.</li>
+              <li>Wi-Fi retry, 60 s recovery and 10 min setup timeout timing.</li>
+              <li>Tailscale/Headscale over IPv4-only, dual-stack and IPv6-only networks (control, DERP, STUN, tunnel); direct IPv4 UDP paths; IPv6 direct UDP is not implemented.</li>
+              <li>Memory use without PSRAM, Wi-Fi range, power draw, thermals and battery runtime.</li>
+              <li>Browser Web Serial flashing on supported Chrome/Edge systems.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="fine center">MIRA ONE is a hobby project. No physical print, electrical, RF, VPN or flashing test has been performed. This page is not tested on hardware.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>MIRA ONE</strong> — open enclosure, firmware and documentation in one workspace.</p>
+      <p class="fine">Images are CAD previews, not photographs. Always verify pinouts and polarity before applying power.</p>
+    </div>
+  </footer>
+</body>
+</html>
