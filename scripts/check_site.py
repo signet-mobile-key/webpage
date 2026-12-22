@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Validate the static MIRA ONE site, firmware manifest and local assets."""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+from html.parser import HTMLParser
+
+REQUIRED_PHRASES = [
+    "bill of materials",
+    "printing",
+    "assembly steps",
+    "first-time setup",
+    "tailscale",
+    "headscale",
+    "dual-stack",
+    "ipv6-only",
+    "never hold boot at power-up",
+    "nvs encryption",
+    "revocable",
+    "not tested on hardware",
+    "pending hardware tests",
+]
+
+REQUIRED_IDS = ["build", "wiring", "firmware", "flash", "status"]
+REQUIRED_SCRIPT = "vendor/esp-web-tools/dist/web/install-button.js"
+
+
+class PageParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.ids: set[str] = set()
+        self.anchors: list[str] = []
+        self.asset_refs: list[tuple[str, str]] = []
+        self.install_button = False
+        self._in_style = False
+        self._styles: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {k.lower(): (v or "") for k, v in attrs}
+        if "id" in values:
+            self.ids.add(values["id"])
+        if tag.lower() == "esp-web-install-button":
+            self.install_button = True
+        if tag.lower() == "a" and "href" in values:
+            self.anchors.append(values["href"])
+        if tag.lower() == "link" and "href" in values:
+            self.asset_refs.append(("href", values["href"]))
+        if "src" in values:
+            self.asset_refs.append(("src", values["src"]))
+        if tag.lower() == "style":
+            self._in_style = True
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "style":
+            self._in_style = False
+
+    def handle_data(self, data: str) -> None:
+        if self._in_style:
+            self._styles.append(data)
+
+
+def _local_path(site_dir: pathlib.Path, ref: str) -> pathlib.Path | None:
+    if ref.startswith(("#", "mailto:", "tel:", "data:", "javascript:")):
+        return None
+    if ref.startswith("//") or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", ref):
+        return None
+    clean = ref.split("#", 1)[0].split("?", 1)[0]
+    if not clean:
+        return None
+    candidate = (site_dir / clean).resolve()
+    try:
+        candidate.relative_to(site_dir.resolve())
+    except ValueError:
+        return candidate  # triggers outside-site error
+    return candidate
+
+
+def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None) -> list[str]:
+    errors: list[str] = []
+    index = site_dir / "index.html"
+    if not index.is_file():
+        return [f"missing {index}"]
+
+    html_text = index.read_text(encoding="utf-8")
+    lower = html_text.lower()
+    parser = PageParser()
+    try:
+        parser.feed(html_text)
+    except Exception as exc:  # pragma: no cover - malformed HTML diagnostics
+        errors.append(f"could not parse index.html: {exc}")
+
+    for required_id in REQUIRED_IDS:
+        if required_id not in parser.ids:
+            errors.append(f"missing section id #{required_id}")
+    for phrase in REQUIRED_PHRASES:
+        if phrase not in lower:
+            errors.append(f"missing required content phrase: {phrase!r}")
+    for anchor in parser.anchors:
+        if anchor.startswith("#"):
+            target = anchor[1:]
+            if target and target not in parser.ids:
+                errors.append(f"anchor {anchor} has no matching id")
+        elif anchor.startswith(("http://", "https://")):
+            errors.append(f"external link not allowed: {anchor}")
+        else:
+            path = _local_path(site_dir, anchor)
+            if path is not None and not path.is_file():
+                errors.append(f"broken link {anchor}")
+
+    for kind, ref in parser.asset_refs:
+        if ref.startswith(("http://", "https://", "//")):
+            errors.append(f"external asset not allowed ({kind}): {ref}")
+            continue
+        path = _local_path(site_dir, ref)
+        if path is None:
+            if not ref.startswith(("#", "data:")):
+                errors.append(f"invalid asset reference ({kind}): {ref}")
+            continue
+        try:
+            path.relative_to(site_dir.resolve())
+        except ValueError:
+            errors.append(f"asset escapes site directory: {ref}")
+            continue
+        if not path.is_file():
+            errors.append(f"missing asset: {ref}")
+    if not parser.install_button:
+        errors.append("missing <esp-web-install-button>")
+
+    if not (site_dir / REQUIRED_SCRIPT).is_file():
+        errors.append(f"missing vendored ESP Web Tools module: {REQUIRED_SCRIPT}")
+
+    # CSS must not reference external assets.
+    for css in sorted(site_dir.rglob("*.css")):
+        css_text = css.read_text(encoding="utf-8", errors="replace")
+        for match in re.finditer(r"url\(\s*['\"]?([^'\")]+)", css_text, re.I):
+            ref = match.group(1).strip()
+            if ref.startswith(("http://", "https://", "//")):
+                errors.append(f"external CSS asset in {css.name}: {ref}")
+            elif not ref.startswith("data:"):
+                css_path = _local_path(css.parent, ref)
+                if css_path is not None and not css_path.is_file():
+                    errors.append(f"missing CSS asset in {css.name}: {ref}")
+
+    # The vendored browser entry and everything it imports must stay local and
+    # resolve to files in the site (no CDN or bare module specifiers).
+    entry = site_dir / REQUIRED_SCRIPT
+    if entry.is_file():
+        pending = [entry]
+        seen: set[pathlib.Path] = set()
+        while pending:
+            js = pending.pop()
+            if js in seen:
+                continue
+            seen.add(js)
+            js_text = js.read_text(encoding="utf-8", errors="replace")
+            for match in re.finditer(r"""(?:from\s*|import\s*\(?\s*)["']([^"']+)["']""", js_text):
+                spec = match.group(1)
+                if not spec.startswith((".", "/")):
+                    errors.append(f"non-relative module import in {js.relative_to(site_dir)}: {spec}")
+                    continue
+                target = (js.parent / spec).resolve() if spec.startswith(".") else (site_dir / spec.lstrip("/")).resolve()
+                try:
+                    target.relative_to(site_dir.resolve())
+                except ValueError:
+                    errors.append(f"module import escapes site: {spec}")
+                    continue
+                if target.suffix != ".js":
+                    target = target.with_suffix(".js")
+                if not target.is_file():
+                    errors.append(f"missing module import in {js.relative_to(site_dir)}: {spec}")
+                else:
+                    pending.append(target)
+
+    manifest_path = site_dir / "firmware" / "manifest.json"
+    if not manifest_path.is_file():
+        errors.append("missing firmware/manifest.json")
+    else:
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"invalid firmware manifest JSON: {exc}")
+            manifest = None
+        if isinstance(manifest, dict):
+            if manifest.get("name") != "MIRA ONE":
+                errors.append("manifest name must be MIRA ONE")
+            version = str(manifest.get("version", ""))
+            if not version:
+                errors.append("manifest version is missing")
+            if version and version not in html_text:
+                errors.append(f"page does not show firmware version {version!r}")
+            builds = manifest.get("builds")
+            if not isinstance(builds, list) or not builds:
+                errors.append("manifest has no builds")
+            else:
+                for build in builds:
+                    if not isinstance(build, dict):
+                        errors.append("manifest build is not an object")
+                        continue
+                    if build.get("chipFamily") != "ESP32-S3":
+                        errors.append(f"manifest chipFamily must be ESP32-S3, got {build.get('chipFamily')!r}")
+                    parts = build.get("parts")
+                    if not isinstance(parts, list) or not parts:
+                        errors.append("manifest build has no parts")
+                        continue
+                    for part in parts:
+                        if not isinstance(part, dict):
+                            errors.append("manifest part is not an object")
+                            continue
+                        offset = part.get("offset")
+                        if offset != 0:
+                            errors.append(f"merged image part offset must be 0, got {offset!r}")
+                        rel = part.get("path")
+                        if not isinstance(rel, str) or not rel:
+                            errors.append("manifest part path is missing")
+                            continue
+                        bin_path = (manifest_path.parent / rel).resolve()
+                        try:
+                            bin_path.relative_to(site_dir.resolve())
+                        except ValueError:
+                            errors.append(f"firmware path escapes site directory: {rel}")
+                            continue
+                        if not bin_path.is_file():
+                            errors.append(f"missing firmware binary: {rel}")
+                        elif bin_path.stat().st_size < 512 * 1024:
+                            errors.append(f"firmware binary looks too small: {rel} ({bin_path.stat().st_size} bytes)")
+        elif manifest is not None:
+            errors.append("manifest root must be an object")
+
+    # No workspace/build paths or obvious secret values in shipped text.
+    for path in [index, *(site_dir.glob("*.css")), *(site_dir.glob("*.js"))]:
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for forbidden in ("/workspace/", "/tmp/opencode", "tskey-"):
+            if forbidden in text:
+                errors.append(f"forbidden build/secret text {forbidden!r} in {path.name}")
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("site_dir", nargs="?", default=".", type=pathlib.Path)
+    args = parser.parse_args(argv)
+    site_dir = args.site_dir.resolve()
+    errors = check_site(site_dir)
+    if errors:
+        print("Site check FAILED:")
+        for err in errors:
+            print(f"  - {err}")
+        return 1
+    print(f"Site check OK: {site_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
