@@ -1,0 +1,10 @@
+# Generated firmware artifacts copied from the firmware repo during site builds
+/firmware/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# OS metadata
+.DS_Store
+**/.DS_Store
