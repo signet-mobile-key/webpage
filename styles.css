@@ -417,6 +417,7 @@ td.bad { color: var(--danger); font-weight: 600; }
 .fit-art .fill-accent { fill: var(--accent); stroke: none; }
 .fit-art .fill-ink { fill: var(--ink); stroke: none; }
 .fit-art .sv-label { font-family: var(--font-display); font-size: 13px; font-weight: 600; fill: var(--ink); }
+.fit-art .sv-sub { font-family: var(--font-display); font-size: 9.5px; font-weight: 500; fill: var(--muted); }
 .fit-card figcaption { margin-top: 0.65rem; color: var(--muted); font-size: 0.79rem; line-height: 1.5; }
 .fit-card figcaption strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 0.2rem; font-size: 0.84rem; }
 
