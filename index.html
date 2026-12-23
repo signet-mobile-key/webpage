@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf1f3">
   <meta name="description" content="Signet One — your key, on the move. A pocket-sized ESP32-S3 hardware signer with a round display, YubiKey SSH-agent bridge and browser firmware installer.">
   <title>Signet One — your key, on the move</title>
   <link rel="stylesheet" href="styles.css">
@@ -64,16 +65,27 @@
         <div class="hero-stage">
           <div class="hero-orbit" aria-hidden="true">
             <svg viewBox="0 0 600 600" focusable="false">
-              <g class="orbit-spin">
+              <g class="orbit-grid">
+                <line x1="300" y1="8" x2="300" y2="592" class="orbit-line"/>
+                <line x1="8" y1="300" x2="592" y2="300" class="orbit-line"/>
                 <circle cx="300" cy="300" r="286" class="orbit-line"/>
-                <circle cx="300" cy="300" r="270" class="orbit-dash" stroke-dasharray="1 11"/>
-                <circle cx="300" cy="14" r="4.5" class="orbit-node"/>
+                <circle cx="300" cy="300" r="252" class="orbit-line"/>
+                <path d="M300 14 A286 286 0 0 1 502 98" class="orbit-arc"/>
+                <path d="M300 586 A286 286 0 0 1 98 502" class="orbit-arc"/>
+              </g>
+              <g class="orbit-spin">
+                <circle cx="300" cy="300" r="276" class="orbit-ticks"/>
+                <circle cx="300" cy="300" r="266" class="orbit-dash" stroke-dasharray="2 10"/>
               </g>
               <g class="orbit-spin orbit-reverse">
-                <circle cx="300" cy="300" r="244" class="orbit-line"/>
-                <circle cx="300" cy="56" r="3" class="orbit-node orbit-node-soft"/>
+                <circle cx="300" cy="300" r="232" class="orbit-dash" stroke-dasharray="1 15"/>
+                <circle cx="300" cy="68" r="4" class="orbit-node"/>
+                <circle cx="532" cy="300" r="3" class="orbit-node orbit-node-soft"/>
               </g>
-              <path d="M300 14 A286 286 0 0 1 502 98" class="orbit-arc"/>
+              <g class="orbit-reticle">
+                <path d="M300 268v-32M300 364v-32M268 300h-32M364 300h-32" class="orbit-arc"/>
+                <circle cx="300" cy="300" r="5" class="orbit-node"/>
+              </g>
             </svg>
           </div>
           <figure class="hero-figure">
@@ -523,7 +535,7 @@ bash tools/signet_ssh_agent_bridge/scripts/build_macos_bundle.sh</code></pre>
 "dist/SignetOneAgent.app/Contents/MacOS/signet-ssh-agent-bridge" serve \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
-  --host signet-one</code></pre>
+  --host mira-one</code></pre>
             <p class="fine">macOS defaults: state <code>~/Library/Application Support/Signet One/tsrs_keys.json</code> and socket <code>~/Library/Application Support/Signet One/ssh-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>. The state file is stored with mode <code>0600</code>; auth keys and frames are never logged.</p>
           </div>
           <div>
@@ -537,7 +549,7 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
             <pre><code id="agent-status-cmd">"dist/SignetOneAgent.app/Contents/MacOS/signet-ssh-agent-bridge" status \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
-  --host signet-one --json</code></pre>
+  --host mira-one --json</code></pre>
           </div>
         </div>
 
@@ -550,7 +562,7 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
         <pre><code id="agent-linux-cmd">cargo run --release --manifest-path tools/signet_ssh_agent_bridge/Cargo.toml -- serve \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
-  --host signet-one</code></pre>
+  --host mira-one</code></pre>
         <p class="fine">Non-macOS defaults: state <code>~/.local/state/signet-one/tsrs_keys.json</code> and socket <code>/tmp/signet-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>, then set <code>SSH_AUTH_SOCK</code> to the chosen socket. Set <code>SIGNET_ASKPASS_BIN</code> to point at a custom askpass helper.</p>
 
         <div class="split">
@@ -558,7 +570,7 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
             <h3>Staging and troubleshooting</h3>
             <ul class="check-list">
               <li><strong>Staging certificates:</strong> add <code>--cafile /path/to/staging-root.pem</code> while testing against the staging ACME setup. Production uses built-in WebPKI roots; there is no insecure TLS mode.</li>
-              <li><strong>Peer discovery:</strong> pass <code>--host signet-one</code> to name the device peer, or use <code>--name</code> / <code>--ip</code> if discovery is ambiguous or unavailable.</li>
+              <li><strong>Peer discovery:</strong> the bridge auto-discovers the default peer name <code>mira-one</code>; pass <code>--host mira-one</code> to set the target hostname, or use <code>--name</code> / <code>--ip</code> if discovery is ambiguous or unavailable.</li>
               <li><strong>Wrong or missing key:</strong> the device shows <code>AGENT_WAIT_KEY</code> or <code>AGENT_ERROR</code>; check the YubiKey is seated, has a resident <code>ssh:</code> credential and is not waiting for a PIN.</li>
               <li><strong>Touch timeout:</strong> a signing request times out into <code>AGENT_ERROR</code>, releases the shared OTA/agent busy guard and returns the display to normal network state.</li>
               <li><strong>Staging vs production ACME:</strong> production issuance is subject to Let's Encrypt rate limits; retest production certificate renewal after the limit window.</li>

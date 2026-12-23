@@ -333,8 +333,8 @@
     var ctx = canvas.getContext && canvas.getContext("2d");
     if (!ctx) return;
 
-    var ink = readVar("--ink", "#20262b");
-    var accent = readVar("--accent", "#985a31");
+    var ink = readVar("--ink", "#10191f");
+    var accent = readVar("--accent", "#17618f");
     var size = canvas.width || 128;
     var points = glyphPoints(rows);
     if (!points.length) return;

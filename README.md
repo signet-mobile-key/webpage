@@ -60,7 +60,7 @@ merged image.
 | File | Purpose |
 |---|---|
 | `index.html` | Single-page guide: hardware build, wiring, firmware, SSH-agent bridge install, flash, status |
-| `styles.css` | Self-contained editorial styling, inline line-art styling and reduced-motion-aware motion |
+| `styles.css` | Self-contained Graphite Blueprint styling: cool graphite/blueprint palette, technical typography, ruler/grid motifs, inline line-art styling and reduced-motion-aware motion |
 | `app.js` | Mobile navigation, active-section nav state, scroll reveal, simulated round-display glyphs and command copy helper |
 | `assets/` | Signet One OpenSCAD preview renders (`hero`, `front`, `back`, `exploded`) synced from the case repository |
 | `firmware/` | Generated merged image and ESP Web Tools manifest (ignored; created by build/deploy) |
