@@ -1,8 +1,11 @@
-# MIRA ONE site
+# Signet One site
 
 Static single-page hardware guide, firmware overview, SSH-agent bridge guide and
-browser flasher for MIRA ONE. No framework, no CDN and no external fonts or
-images: all assets are local.
+browser flasher for **Signet One** — *Your key, on the move.* No framework, no
+CDN and no external fonts or images: all assets are local.
+
+Historical records and evidence may retain the former working name (MIRA) for
+provenance; live hostname defaults and examples remain `mira-one`.
 
 This is the `esp32_site` repository, with remote `origin` set to
 `git@github.com:signet-mobile-key/webpage.git` and assumed to be hosted on
@@ -22,13 +25,19 @@ make check                    # validate existing generated artifacts + tests
 ```
 
 By default `site_build.sh` runs `../esp32_firmware/scripts/fw_build.sh`,
-copies `manifest.json` and the merged image from `../esp32_firmware/dist/` into
-`firmware/`, and refreshes preview assets from `../esp32_case/images/` if that
-sibling checkout exists. Override sibling locations with
-`MIRA_FIRMWARE_REPO`, `MIRA_FIRMWARE_DIST`, `MIRA_CASE_REPO`, or set
-`MIRA_SKIP_FIRMWARE=1` to validate existing generated artifacts. The generated
-`firmware/` directory is ignored and never committed; deployment must build or
-provide those artifacts.
+copies `manifest.json` and `signet_one-*.bin` from `../esp32_firmware/dist/`
+into `firmware/`, and refreshes preview assets from `../esp32_case/images/` if
+that sibling checkout exists. Override sibling locations with
+`SIGNET_FIRMWARE_REPO`, `SIGNET_FIRMWARE_DIST`, `SIGNET_CASE_REPO`, or set
+`SIGNET_SKIP_FIRMWARE=1` to validate existing generated artifacts without
+rebuilding or replacing them. Sync of case previews can be disabled with
+`SIGNET_SYNC_CASE_ASSETS=0`.
+
+Legacy `MIRA_FIRMWARE_REPO`, `MIRA_FIRMWARE_DIST`, `MIRA_CASE_REPO`,
+`MIRA_SKIP_FIRMWARE` and `MIRA_SYNC_CASE_ASSETS` environment variables are
+still accepted as fallbacks when the corresponding `SIGNET_*` variable is
+unset; prefer the `SIGNET_*` names. The generated `firmware/` directory is
+ignored and never committed; deployment must build or provide those artifacts.
 
 To validate only the existing generated files:
 
@@ -59,7 +68,7 @@ merged image.
 | `index.html` | Single-page guide: hardware build, wiring, firmware, SSH-agent bridge install, flash, status |
 | `styles.css` | Self-contained dark responsive styling and reduced-motion-aware particle motif |
 | `app.js` | Mobile navigation toggle and esptool command copy helper only |
-| `assets/` | Copies of the OpenSCAD preview renders (`hero`, `front`, `back`, `exploded`) |
+| `assets/` | Signet One OpenSCAD preview renders (`hero`, `front`, `back`, `exploded`) synced from the case repository |
 | `firmware/` | Generated merged image and ESP Web Tools manifest (ignored; created by build/deploy) |
 | `scripts/` | Site assembly, validation and checker unit tests |
 | `vendor/esp-web-tools/` | Vendored `esp-web-tools` 10.5.2 browser bundle used by `<esp-web-install-button>` |

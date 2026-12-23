@@ -12,7 +12,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_site  # noqa: E402
 
 VERSION = "0.1.0"
-BIN_NAME = "mira_one-0.1.0.bin"
+BIN_NAME = "signet_one-0.1.0.bin"
 
 
 def make_fixture(root: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
@@ -25,7 +25,7 @@ def make_fixture(root: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
     (site / "styles.css").write_text("body { color: white; }\n", encoding="utf-8")
     (site / "firmware" / BIN_NAME).write_bytes(b"\x00" * (512 * 1024 + 1))
     manifest = {
-        "name": "MIRA ONE",
+        "name": "Signet One",
         "version": VERSION,
         "builds": [{
             "chipFamily": "ESP32-S3",
@@ -42,7 +42,7 @@ def make_fixture(root: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
 <body>
 <nav><a href="#build">Build</a><a href="#wiring">Wiring</a><a href="#firmware">Firmware</a><a href="#agent">Agent</a><a href="#flash">Flash</a><a href="#status">Status</a></nav>
 <main>
-<section id="build"><h2>Hardware build</h2><img src="assets/hero.png" alt="hero"><p>Bill of materials and printing and assembly steps.</p></section>
+<section id="build"><h2>Hardware build</h2><img src="assets/hero.png" alt="hero"><p>Signet One — your key, on the move. Bill of materials and printing and assembly steps.</p></section>
 <section id="wiring"><h2>Wiring</h2></section>
 <section id="firmware"><h2>Firmware</h2><p>First-time setup. Tailscale and Headscale dual-stack and IPv6-only. Never hold BOOT at power-up. NVS encryption, revocable key. Not tested on hardware.</p></section>
 <section id="agent"><h2>SSH agent</h2><p>The SSH-agent bridge is self-contained with no system VPN. SSH_AUTH_SOCK and askpass use verified TLS.</p></section>
@@ -105,8 +105,23 @@ class CheckSiteTests(unittest.TestCase):
         (self.site / "assets" / "hero.png").unlink()
         self.assert_fails("missing asset: assets/hero.png")
 
-    def test_version_not_shown_on_page(self) -> None:
+    def test_wrong_manifest_name(self) -> None:
+        edit_manifest(self.site, name="MIRA ONE")
+        self.assert_fails("manifest name must be Signet One")
+
+    def test_wrong_manifest_version(self) -> None:
         edit_manifest(self.site, version="9.9.9")
+        self.assert_fails("manifest version must be 0.1.0")
+
+    def test_wrong_binary_name(self) -> None:
+        edit_manifest(self.site, builds=[{
+            "chipFamily": "ESP32-S3", "parts": [{"path": "mira_one-0.1.0.bin", "offset": 0}]}])
+        self.assert_fails("manifest part path must be signet_one-0.1.0.bin")
+
+    def test_version_not_shown_on_page(self) -> None:
+        html = (self.site / "index.html").read_text(encoding="utf-8")
+        html = html.replace("v0.1.0", "v9.9.9")
+        (self.site / "index.html").write_text(html, encoding="utf-8")
         self.assert_fails("page does not show firmware version")
 
     def test_nonexistent_anchor(self) -> None:

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MIRA ONE: build, wire, configure and flash the round-display ESP32-S3 enclosure.">
-  <title>MIRA ONE — build, wire, flash</title>
+  <meta name="description" content="Signet One — your key, on the move. Build, wire, configure and flash the round-display ESP32-S3 enclosure.">
+  <title>Signet One — your key, on the move</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -12,7 +12,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="MIRA ONE home">
+      <a class="brand" href="#top" aria-label="Signet One home">
         <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
           <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/>
           <circle cx="22" cy="22" r="15" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-dasharray="3 5"/>
@@ -21,7 +21,7 @@
           <circle cx="10" cy="27" r="1.8" fill="var(--cyan)"/>
           <circle cx="26" cy="36" r="1.6" fill="var(--violet)"/>
         </svg>
-        <span>MIRA ONE</span>
+        <span>Signet One</span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">
         <span></span><span></span><span></span>
@@ -54,7 +54,7 @@
           </div>
           <p class="eyebrow">ESP32-S3 · round GC9A01 · 3D-printed shell</p>
           <h1>A tiny round display that actually fits a battery.</h1>
-          <p class="lede">MIRA ONE is a single-display desktop enclosure, a particle-art firmware UI, a captive setup portal, optional Tailscale/Headscale VPN connectivity, an automatic HTTPS certificate for its MagicDNS name and a self-contained SSH-agent bridge for a USB-C YubiKey. Print it, wire it, flash it in the browser, then sign from your laptop.</p>
+          <p class="lede">Your key, on the move. Signet One is a single-display desktop enclosure, a particle-art firmware UI, a captive setup portal, optional Tailscale/Headscale VPN connectivity, an automatic HTTPS certificate for its MagicDNS name and a self-contained SSH-agent bridge for a USB-C YubiKey. Print it, wire it, flash it in the browser, then sign from your laptop.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#flash">Flash firmware</a>
             <a class="button button-ghost" href="#agent">Install SSH agent</a>
@@ -67,7 +67,7 @@
           </dl>
         </div>
         <figure class="hero-figure">
-          <img src="assets/hero.png" alt="Rendered preview of the MIRA ONE enclosure with round display" width="720" height="720">
+          <img src="assets/hero.png" alt="Rendered preview of the Signet One enclosure with round display" width="720" height="720">
           <figcaption>OpenSCAD preview render — placeholder electronics, not a photograph.</figcaption>
         </figure>
       </div>
@@ -147,7 +147,7 @@
         </ol>
 
         <figure class="exploded-card">
-          <img src="assets/exploded.png" alt="Labeled exploded assembly diagram of MIRA ONE" loading="lazy" width="1200" height="800">
+          <img src="assets/exploded.png" alt="Labeled exploded assembly diagram of Signet One" loading="lazy" width="1200" height="800">
           <figcaption><strong>Exploded view</strong> — front shell, display, ESP32 board, optional 5 V breakout and D1, LiPo cell, inserts, rear cover and screws.</figcaption>
         </figure>
       </div>
@@ -255,8 +255,8 @@
           </article>
           <article class="card">
             <h3>First-time setup</h3>
-            <p>If Wi-Fi config is missing or invalid, the firmware opens a WPA2 hotspot named <code>MIRA-ONE-XXXX</code> with a captive portal at <code>192.168.4.1</code>.</p>
-            <p class="fine">Portal passphrase is set at build time (default <code>miraone-setup</code>). Saving a pre-authentication config reboots into normal operation; browser login keeps the AP open to show the login link, and ten minutes without completion closes the AP and restarts the normal loop.</p>
+            <p>If Wi-Fi config is missing or invalid, the firmware opens a WPA2 hotspot named <code>SIGNET-ONE-XXXX</code> with a captive portal at <code>192.168.4.1</code>.</p>
+            <p class="fine">Portal passphrase is set at build time (default <code>signetone-setup</code>). Saving a pre-authentication config reboots into normal operation; browser login keeps the AP open to show the login link, and ten minutes without completion closes the AP and restarts the normal loop.</p>
           </article>
           <article class="card">
             <h3>Automatic recovery</h3>
@@ -271,7 +271,7 @@
           <article class="card card-wide">
             <h3>VPN: Tailscale / Headscale, IPv4 and IPv6</h3>
             <p>Leave the control URL empty for Tailscale, or enter a Headscale control hostname (optional public key, 64 hex characters). The device installs whichever tunnel address families the control server assigns — IPv4-only, dual-stack and IPv6-only are all supported, and IPv4 is never forced off.</p>
-            <p><strong>Browser login option:</strong> instead of storing a pre-authentication key, choose browser login in the setup portal. MIRA ONE fetches the server's login link and shows it in the captive portal while the setup access point stays open. For Headscale, open the link on an internet-connected device and approve the Auth ID with <code>headscale auth register AUTH_ID USER</code>, or complete OIDC if configured; the device reboots into normal mode once login succeeds. Pre-authentication keys remain supported and non-interactive.</p>
+            <p><strong>Browser login option:</strong> instead of storing a pre-authentication key, choose browser login in the setup portal. Signet One fetches the server's login link and shows it in the captive portal while the setup access point stays open. For Headscale, open the link on an internet-connected device and approve the Auth ID with <code>headscale auth register AUTH_ID USER</code>, or complete OIDC if configured; the device reboots into normal mode once login succeeds. Pre-authentication keys remain supported and non-interactive.</p>
             <ul class="check-list">
               <li><strong>IPv6-only networks:</strong> control, DERP and STUN have multi-family DNS selection; WireGuard traffic works relayed through DERP over TCP/TLS. Use TLS-enabled control (port 443, certificate verification on).</li>
               <li><strong>Direct IPv6 peer endpoints:</strong> not yet implemented. Direct UDP peer paths use IPv4; IPv6-only deployments stay on the DERP relay path. This is a known limitation, not hidden.</li>
@@ -280,7 +280,7 @@
           </article>
           <article class="card card-wide">
             <h3>HTTPS certificate, FQDN and access controls</h3>
-            <p>With HTTPS enabled, MIRA ONE requests an ACME DNS-01 certificate for its full MagicDNS name through the control plane's <code>/machine/set-dns</code> endpoint. Headscale needs <code>CertDomains</code> and a DNS challenge provider (Headscale 0.30+ certificate configuration), or Tailscale's <code>ts.net</code> flow. The default ACME directory is Let's Encrypt and the certificate is renewed automatically.</p>
+            <p>With HTTPS enabled, Signet One requests an ACME DNS-01 certificate for its full MagicDNS name through the control plane's <code>/machine/set-dns</code> endpoint. Headscale needs <code>CertDomains</code> and a DNS challenge provider (Headscale 0.30+ certificate configuration), or Tailscale's <code>ts.net</code> flow. The default ACME directory is Let's Encrypt and the certificate is renewed automatically.</p>
             <ul class="check-list">
               <li><strong>Config UI:</strong> the normal settings page runs over HTTPS on port 443 only while the VPN is connected and a matching certificate is ready; the temporary local setup hotspot remains HTTP at <code>192.168.4.1</code>.</li>
               <li><strong>Full hostname:</strong> the node's full Headscale/Tailscale FQDN is shown in <code>/api/status</code> and both the setup and HTTPS pages; it is not squeezed onto the round display.</li>
@@ -302,7 +302,7 @@
         <div class="section-head">
           <p class="eyebrow">04 · SSH agent</p>
           <h2>Sign with a YubiKey over the tailnet</h2>
-          <p class="section-lede">With a USB-C YubiKey plugged into MIRA ONE, the firmware can hold resident <code>sk-ssh-ed25519@openssh.com</code> credentials and require a physical touch for every signature. Your laptop keeps using a normal local <code>SSH_AUTH_SOCK</code>; a small host bridge forwards each bounded agent request to the device's existing tailnet-only HTTPS portal.</p>
+          <p class="section-lede">With a USB-C YubiKey plugged into Signet One, the firmware can hold resident <code>sk-ssh-ed25519@openssh.com</code> credentials and require a physical touch for every signature. Your laptop keeps using a normal local <code>SSH_AUTH_SOCK</code>; a small host bridge forwards each bounded agent request to the device's existing tailnet-only HTTPS portal.</p>
         </div>
 
         <div class="split">
@@ -312,15 +312,15 @@
               <li><strong>Separate host project:</strong> the bridge and askpass UI live in the companion <code>signet-mobile-key/bridge</code> repository, not inside the firmware tree.</li>
               <li><strong>Self-contained tailnet client:</strong> the bridge runs an in-process userspace tailnet client. No system VPN, no Tailscale daemon, no <code>tailscale</code> CLI, no TUN device, no root privileges and no VPN profile are required.</li>
               <li><strong>Verified TLS only:</strong> HTTPS requests go through the device's tailnet-only port 443 using verified TLS, WebPKI roots and the device hostname. Certificate and hostname verification are never disabled.</li>
-              <li><strong>No key handoff:</strong> the YubiKey stays in MIRA ONE. The bridge never sees private keys; a physical touch is required for signing.</li>
+              <li><strong>No key handoff:</strong> the YubiKey stays in Signet One. The bridge never sees private keys; a physical touch is required for signing.</li>
               <li><strong>Bounded and serialized:</strong> agent frames are limited to 4096 bytes and one OTA or agent operation runs at a time.</li>
             </ul>
           </div>
           <div class="panel">
             <h3>Before you start</h3>
             <ul class="check-list">
-              <li>Flash MIRA ONE and finish Wi-Fi, Headscale/Tailscale VPN and HTTPS setup first. The normal HTTPS config portal runs on port 443 once the device is online and its certificate is ready.</li>
-              <li>Connect a USB-C YubiKey through a powered USB-C OTG adapter/splitter on MIRA ONE's bottom USB-C port (GPIO19/20, 5 V VBUS verified).</li>
+              <li>Flash Signet One and finish Wi-Fi, Headscale/Tailscale VPN and HTTPS setup first. The normal HTTPS config portal runs on port 443 once the device is online and its certificate is ready.</li>
+              <li>Connect a USB-C YubiKey through a powered USB-C OTG adapter/splitter on Signet One's bottom USB-C port (GPIO19/20, 5 V VBUS verified).</li>
               <li>Provision a resident <code>ssh:</code> credential on the YubiKey with <code>ssh-keygen -t ed25519-sk -O resident -O application=ssh:</code>, then verify it with <code>ssh-keygen -K</code>.</li>
               <li>Have your Headscale control URL ready and a revocable pre-auth key for the bridge node. Never use a personal admin key or commit auth keys.</li>
               <li>On the target host, install Rust (rustup) and, on macOS, Xcode Command Line Tools. No Homebrew or system Tailscale is needed.</li>
@@ -333,10 +333,10 @@
         <div class="fallback">
           <pre><code id="agent-clone-cmd">git clone git@github.com:signet-mobile-key/bridge.git
 cd bridge
-bash tools/mira_askpass/scripts/build_app.sh
-bash tools/mira_ssh_agent_bridge/scripts/build_macos_bundle.sh</code></pre>
+bash tools/signet_askpass/scripts/build_app.sh
+bash tools/signet_ssh_agent_bridge/scripts/build_macos_bundle.sh</code></pre>
           <button class="button button-ghost copy-button" type="button" data-copy="agent-clone-cmd">Copy commands</button>
-          <p class="fine">The build produces <code>dist/MiraAskpass.app</code> and <code>dist/SignetOneAgent.app</code>. The askpass helper is bundled automatically.</p>
+          <p class="fine">The build produces <code>dist/SignetAskpass.app</code> and <code>dist/SignetOneAgent.app</code>. The askpass helper is bundled automatically.</p>
         </div>
 
         <div class="split">
@@ -345,7 +345,7 @@ bash tools/mira_ssh_agent_bridge/scripts/build_macos_bundle.sh</code></pre>
             <p>Create a mode-<code>0600</code> file for the bridge's revocable pre-auth key, then start the bridge. The <code>--control-url</code> flag points directly at Headscale; environment fallbacks are <code>TS_CONTROL_URL</code> and <code>TS_AUTHKEY</code>.</p>
             <pre><code id="agent-serve-cmd">install -m 600 /dev/null "$HOME/.config/signet-one/headscale-auth.key"
 # Paste a revocable Headscale pre-auth key into that file.
-"dist/SignetOneAgent.app/Contents/MacOS/mira-ssh-agent-bridge" serve \
+"dist/SignetOneAgent.app/Contents/MacOS/signet-ssh-agent-bridge" serve \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
   --host mira-one</code></pre>
@@ -353,13 +353,13 @@ bash tools/mira_ssh_agent_bridge/scripts/build_macos_bundle.sh</code></pre>
           </div>
           <div>
             <h3>Use the agent in your shell</h3>
-            <p>Point OpenSSH at the bridge's local Unix socket. Listing identities and signing are forwarded over the tailnet to MIRA ONE.</p>
+            <p>Point OpenSSH at the bridge's local Unix socket. Listing identities and signing are forwarded over the tailnet to Signet One.</p>
             <pre><code id="agent-shell-cmd">export SSH_AUTH_SOCK="$HOME/Library/Application Support/Signet One/ssh-agent.sock"
 ssh-add -L
 # Touch the YubiKey when the device asks; then sign normally:
 ssh -o IdentitiesOnly=yes user@host</code></pre>
             <p>Check connectivity without opening the agent socket:</p>
-            <pre><code id="agent-status-cmd">"dist/SignetOneAgent.app/Contents/MacOS/mira-ssh-agent-bridge" status \
+            <pre><code id="agent-status-cmd">"dist/SignetOneAgent.app/Contents/MacOS/signet-ssh-agent-bridge" status \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
   --host mira-one --json</code></pre>
@@ -372,11 +372,11 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
 
         <h3>Linux and other non-macOS hosts</h3>
         <p>The bridge is a Rust project and also runs on Linux with the same flags and self-contained tailnet client. Build and run it directly with Cargo; no system VPN or Tailscale installation is needed.</p>
-        <pre><code id="agent-linux-cmd">cargo run --release --manifest-path tools/mira_ssh_agent_bridge/Cargo.toml -- serve \
+        <pre><code id="agent-linux-cmd">cargo run --release --manifest-path tools/signet_ssh_agent_bridge/Cargo.toml -- serve \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
   --host mira-one</code></pre>
-        <p class="fine">Non-macOS defaults: state <code>~/.local/state/signet-one/tsrs_keys.json</code> and socket <code>/tmp/mira-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>, then set <code>SSH_AUTH_SOCK</code> to the chosen socket.</p>
+        <p class="fine">Non-macOS defaults: state <code>~/.local/state/signet-one/tsrs_keys.json</code> and socket <code>/tmp/signet-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>, then set <code>SSH_AUTH_SOCK</code> to the chosen socket. Migrating from an older install: the default socket moved, so pass <code>--sock</code> with your previous path or update <code>SSH_AUTH_SOCK</code>; <code>SIGNET_ASKPASS_BIN</code> is preferred and the legacy <code>MIRA_ASKPASS_BIN</code> remains accepted.</p>
 
         <div class="split">
           <div class="panel panel-ok">
@@ -411,7 +411,7 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
 
         <div class="flash-panel">
           <div>
-            <h3>MIRA ONE firmware <span class="version-pill">v0.1.0</span></h3>
+            <h3>Signet One firmware <span class="version-pill">v0.1.0</span></h3>
             <p>Builds for ESP32-S3 with 4 MB flash. The merged image includes bootloader, partition table and application. Installing erases the device and replaces its configuration.</p>
             <esp-web-install-button manifest="firmware/manifest.json">
               <button slot="activate" class="button button-primary" type="button">Connect and flash</button>
@@ -422,10 +422,10 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
           </div>
           <div class="fallback">
             <h3>Manual fallback</h3>
-            <p>If the browser button is unavailable, download <code>firmware/mira_one-0.1.0.bin</code> from this site or build it locally, then flash at offset <code>0x0</code>:</p>
-            <pre><code id="esptool-cmd">python -m esptool --chip esp32s3 -b 460800 write_flash 0x0 mira_one-0.1.0.bin</code></pre>
+            <p>If the browser button is unavailable, download <code>firmware/signet_one-0.1.0.bin</code> from this site or build it locally, then flash at offset <code>0x0</code>:</p>
+            <pre><code id="esptool-cmd">python -m esptool --chip esp32s3 -b 460800 write_flash 0x0 signet_one-0.1.0.bin</code></pre>
             <button class="button button-ghost copy-button" type="button" data-copy="esptool-cmd">Copy command</button>
-            <p class="fine">The device restarts into setup mode if no configuration is stored: join the <code>MIRA-ONE-XXXX</code> hotspot and open <code>http://192.168.4.1</code>.</p>
+            <p class="fine">The device restarts into setup mode if no configuration is stored: join the <code>SIGNET-ONE-XXXX</code> hotspot and open <code>http://192.168.4.1</code>.</p>
           </div>
         </div>
         <script type="module" src="vendor/esp-web-tools/dist/web/install-button.js"></script>
@@ -468,14 +468,14 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
             </ul>
           </div>
         </div>
-        <p class="fine center">MIRA ONE is a hobby project. No physical print, electrical or RF test has been performed, and several hardware/agent flows remain pending. This page is not tested on hardware.</p>
+        <p class="fine center">Signet One is a hobby project. No physical print, electrical or RF test has been performed, and several hardware/agent flows remain pending. This page is not tested on hardware.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p><strong>MIRA ONE</strong> — open enclosure, firmware and documentation in one workspace.</p>
+      <p><strong>Signet One</strong> — your key, on the move. Open enclosure, firmware and documentation in one workspace.</p>
       <p class="fine">Images are CAD previews, not photographs. Always verify pinouts and polarity before applying power.</p>
     </div>
   </footer>

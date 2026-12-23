@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the static MIRA ONE site, firmware manifest and local assets."""
+"""Validate the static Signet One site, firmware manifest and local assets."""
 from __future__ import annotations
 
 import argparse
@@ -10,6 +10,8 @@ import sys
 from html.parser import HTMLParser
 
 REQUIRED_PHRASES = [
+    "signet one",
+    "your key, on the move",
     "bill of materials",
     "printing",
     "assembly steps",
@@ -33,6 +35,9 @@ REQUIRED_PHRASES = [
 
 REQUIRED_IDS = ["build", "wiring", "firmware", "agent", "flash", "status"]
 REQUIRED_SCRIPT = "vendor/esp-web-tools/dist/web/install-button.js"
+EXPECTED_MANIFEST_NAME = "Signet One"
+EXPECTED_VERSION = "0.1.0"
+EXPECTED_BINARY = f"signet_one-{EXPECTED_VERSION}.bin"
 
 
 class PageParser(HTMLParser):
@@ -191,11 +196,13 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None) ->
             errors.append(f"invalid firmware manifest JSON: {exc}")
             manifest = None
         if isinstance(manifest, dict):
-            if manifest.get("name") != "MIRA ONE":
-                errors.append("manifest name must be MIRA ONE")
+            if manifest.get("name") != EXPECTED_MANIFEST_NAME:
+                errors.append(f"manifest name must be {EXPECTED_MANIFEST_NAME}")
             version = str(manifest.get("version", ""))
             if not version:
                 errors.append("manifest version is missing")
+            elif version != EXPECTED_VERSION:
+                errors.append(f"manifest version must be {EXPECTED_VERSION}")
             if version and version not in html_text:
                 errors.append(f"page does not show firmware version {version!r}")
             builds = manifest.get("builds")
@@ -223,6 +230,8 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None) ->
                         if not isinstance(rel, str) or not rel:
                             errors.append("manifest part path is missing")
                             continue
+                        if rel != EXPECTED_BINARY:
+                            errors.append(f"manifest part path must be {EXPECTED_BINARY}")
                         bin_path = (manifest_path.parent / rel).resolve()
                         try:
                             bin_path.relative_to(site_dir.resolve())
