@@ -30,6 +30,7 @@
         <a href="#build">Hardware build</a>
         <a href="#wiring">Wiring</a>
         <a href="#firmware">Firmware</a>
+        <a href="#agent">Agent</a>
         <a href="#flash">Flash</a>
         <a href="#status">Status</a>
       </nav>
@@ -53,9 +54,10 @@
           </div>
           <p class="eyebrow">ESP32-S3 · round GC9A01 · 3D-printed shell</p>
           <h1>A tiny round display that actually fits a battery.</h1>
-          <p class="lede">MIRA ONE is a single-display desktop enclosure, a particle-art firmware UI, a captive setup portal, optional Tailscale/Headscale VPN connectivity and an automatic HTTPS certificate for its MagicDNS name. Print it, wire it, flash it in the browser.</p>
+          <p class="lede">MIRA ONE is a single-display desktop enclosure, a particle-art firmware UI, a captive setup portal, optional Tailscale/Headscale VPN connectivity, an automatic HTTPS certificate for its MagicDNS name and a self-contained SSH-agent bridge for a USB-C YubiKey. Print it, wire it, flash it in the browser, then sign from your laptop.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#flash">Flash firmware</a>
+            <a class="button button-ghost" href="#agent">Install SSH agent</a>
             <a class="button button-ghost" href="#build">Build the enclosure</a>
           </div>
           <dl class="hero-facts">
@@ -248,8 +250,8 @@
         <div class="card-grid">
           <article class="card">
             <h3>Display states</h3>
-            <p>Nine built-in states share one interruptible animation system: BOOT, SETUP, WIFI_CONNECTING, WIFI_ERROR, READY, VPN_CONNECTING, VPN_ERROR, ONLINE and IDLE.</p>
-            <p class="fine">Rendering uses Q16.16 fixed point, 32 × 32 glyphs and two 240 × 16 RGB565 DMA strips to bound RAM.</p>
+            <p>Sixteen built-in states share one interruptible animation system: BOOT, SETUP, WIFI_CONNECTING, WIFI_ERROR, READY, VPN_CONNECTING, VPN_ERROR, ONLINE, IDLE, AGENT_WAIT_KEY, AGENT_WAIT_TOUCH, AGENT_SIGNED, AGENT_ERROR, OTA_UPDATING, OTA_SUCCESS and OTA_ERROR.</p>
+            <p class="fine">Rendering uses Q16.16 fixed point, 32 × 32 glyphs and two 240 × 16 RGB565 DMA strips to bound RAM. Each state has its own glyph, palette and motion.</p>
           </article>
           <article class="card">
             <h3>First-time setup</h3>
@@ -295,10 +297,114 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="flash">
+    <section class="section section-alt" id="agent">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">04 · Flash</p>
+          <p class="eyebrow">04 · SSH agent</p>
+          <h2>Sign with a YubiKey over the tailnet</h2>
+          <p class="section-lede">With a USB-C YubiKey plugged into MIRA ONE, the firmware can hold resident <code>sk-ssh-ed25519@openssh.com</code> credentials and require a physical touch for every signature. Your laptop keeps using a normal local <code>SSH_AUTH_SOCK</code>; a small host bridge forwards each bounded agent request to the device's existing tailnet-only HTTPS portal.</p>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <h3>How the bridge works</h3>
+            <ul class="check-list">
+              <li><strong>Separate host project:</strong> the bridge and askpass UI live in the companion <code>signet-mobile-key/bridge</code> repository, not inside the firmware tree.</li>
+              <li><strong>Self-contained tailnet client:</strong> the bridge runs an in-process userspace tailnet client. No system VPN, no Tailscale daemon, no <code>tailscale</code> CLI, no TUN device, no root privileges and no VPN profile are required.</li>
+              <li><strong>Verified TLS only:</strong> HTTPS requests go through the device's tailnet-only port 443 using verified TLS, WebPKI roots and the device hostname. Certificate and hostname verification are never disabled.</li>
+              <li><strong>No key handoff:</strong> the YubiKey stays in MIRA ONE. The bridge never sees private keys; a physical touch is required for signing.</li>
+              <li><strong>Bounded and serialized:</strong> agent frames are limited to 4096 bytes and one OTA or agent operation runs at a time.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Before you start</h3>
+            <ul class="check-list">
+              <li>Flash MIRA ONE and finish Wi-Fi, Headscale/Tailscale VPN and HTTPS setup first. The normal HTTPS config portal runs on port 443 once the device is online and its certificate is ready.</li>
+              <li>Connect a USB-C YubiKey through a powered USB-C OTG adapter/splitter on MIRA ONE's bottom USB-C port (GPIO19/20, 5 V VBUS verified).</li>
+              <li>Provision a resident <code>ssh:</code> credential on the YubiKey with <code>ssh-keygen -t ed25519-sk -O resident -O application=ssh:</code>, then verify it with <code>ssh-keygen -K</code>.</li>
+              <li>Have your Headscale control URL ready and a revocable pre-auth key for the bridge node. Never use a personal admin key or commit auth keys.</li>
+              <li>On the target host, install Rust (rustup) and, on macOS, Xcode Command Line Tools. No Homebrew or system Tailscale is needed.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>macOS first-class setup</h3>
+        <p>macOS is a first-class host target (Apple Silicon primary). The repository ships native app-bundle and launch scripts for the bridge and the askpass helper.</p>
+        <div class="fallback">
+          <pre><code id="agent-clone-cmd">git clone git@github.com:signet-mobile-key/bridge.git
+cd bridge
+bash tools/mira_askpass/scripts/build_app.sh
+bash tools/mira_ssh_agent_bridge/scripts/build_macos_bundle.sh</code></pre>
+          <button class="button button-ghost copy-button" type="button" data-copy="agent-clone-cmd">Copy commands</button>
+          <p class="fine">The build produces <code>dist/MiraAskpass.app</code> and <code>dist/SignetOneAgent.app</code>. The askpass helper is bundled automatically.</p>
+        </div>
+
+        <div class="split">
+          <div>
+            <h3>Connect to your Headscale</h3>
+            <p>Create a mode-<code>0600</code> file for the bridge's revocable pre-auth key, then start the bridge. The <code>--control-url</code> flag points directly at Headscale; environment fallbacks are <code>TS_CONTROL_URL</code> and <code>TS_AUTHKEY</code>.</p>
+            <pre><code id="agent-serve-cmd">install -m 600 /dev/null "$HOME/.config/signet-one/headscale-auth.key"
+# Paste a revocable Headscale pre-auth key into that file.
+"dist/SignetOneAgent.app/Contents/MacOS/mira-ssh-agent-bridge" serve \
+  --control-url https://headscale.example \
+  --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
+  --host mira-one</code></pre>
+            <p class="fine">macOS defaults: state <code>~/Library/Application Support/Signet One/tsrs_keys.json</code> and socket <code>~/Library/Application Support/Signet One/ssh-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>. The state file is stored with mode <code>0600</code>; auth keys and frames are never logged.</p>
+          </div>
+          <div>
+            <h3>Use the agent in your shell</h3>
+            <p>Point OpenSSH at the bridge's local Unix socket. Listing identities and signing are forwarded over the tailnet to MIRA ONE.</p>
+            <pre><code id="agent-shell-cmd">export SSH_AUTH_SOCK="$HOME/Library/Application Support/Signet One/ssh-agent.sock"
+ssh-add -L
+# Touch the YubiKey when the device asks; then sign normally:
+ssh -o IdentitiesOnly=yes user@host</code></pre>
+            <p>Check connectivity without opening the agent socket:</p>
+            <pre><code id="agent-status-cmd">"dist/SignetOneAgent.app/Contents/MacOS/mira-ssh-agent-bridge" status \
+  --control-url https://headscale.example \
+  --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
+  --host mira-one --json</code></pre>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Minimal askpass particle prompt.</strong> On every agent interaction, a small native macOS askpass window appears with one 240 × 240 circular particle surface, a short status line and Cancel. It mirrors the device's particle UI (same state glyphs, palettes and motion), shows phases such as <code>AGENT_WAIT_KEY</code>, <code>AGENT_WAIT_TOUCH</code>, <code>AGENT_SIGNED</code> and <code>AGENT_ERROR</code>, and hides again after the terminal state. It is not a password or PIN prompt: v1 signing is touch-only (<code>uv=false</code>), and the helper never asks for, echoes or logs secrets. Cancel aborts an in-flight request; a missing helper logs a non-fatal warning and agent operations continue.
+        </div>
+
+        <h3>Linux and other non-macOS hosts</h3>
+        <p>The bridge is a Rust project and also runs on Linux with the same flags and self-contained tailnet client. Build and run it directly with Cargo; no system VPN or Tailscale installation is needed.</p>
+        <pre><code id="agent-linux-cmd">cargo run --release --manifest-path tools/mira_ssh_agent_bridge/Cargo.toml -- serve \
+  --control-url https://headscale.example \
+  --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
+  --host mira-one</code></pre>
+        <p class="fine">Non-macOS defaults: state <code>~/.local/state/signet-one/tsrs_keys.json</code> and socket <code>/tmp/mira-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>, then set <code>SSH_AUTH_SOCK</code> to the chosen socket.</p>
+
+        <div class="split">
+          <div class="panel panel-ok">
+            <h3>Staging and troubleshooting</h3>
+            <ul class="check-list">
+              <li><strong>Staging certificates:</strong> add <code>--cafile /path/to/staging-root.pem</code> while testing against the staging ACME setup. Production uses built-in WebPKI roots; there is no insecure TLS mode.</li>
+              <li><strong>Peer discovery:</strong> the bridge looks for an online tailnet peer named <code>mira-one</code> by default. Pass <code>--name</code>, <code>--host</code> or <code>--ip</code> if discovery is ambiguous or unavailable.</li>
+              <li><strong>Wrong or missing key:</strong> the device shows <code>AGENT_WAIT_KEY</code> or <code>AGENT_ERROR</code>; check the YubiKey is seated, has a resident <code>ssh:</code> credential and is not waiting for a PIN.</li>
+              <li><strong>Touch timeout:</strong> a signing request times out into <code>AGENT_ERROR</code>, releases the shared OTA/agent busy guard and returns the display to normal network state.</li>
+              <li><strong>Staging vs production ACME:</strong> production issuance is subject to Let's Encrypt rate limits; retest production certificate renewal after the limit window.</li>
+            </ul>
+          </div>
+          <div class="panel panel-pending">
+            <h3>Hardware status &amp; limits</h3>
+            <ul class="check-list">
+              <li>The bridge and askpass sources are host-tested on Linux; native macOS compilation and the askpass window runtime check remain pending on macOS tooling.</li>
+              <li>YubiKey USB OTG host-mode enumeration, powered VBUS wiring, touch-to-sign, agent/OTA display states and memory measurements remain pending hardware verification.</li>
+              <li>The in-process <code>tailscale</code> crate is early-stage/unaudited and currently relay-oriented; Headscale and custom DERP compatibility must be confirmed against the target setup. The bridge reports this clearly rather than falling back to a system VPN.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="flash">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">05 · Flash</p>
           <h2>Install firmware from the browser</h2>
           <p class="section-lede">Connect the ESP32-S3 to a desktop browser with Web Serial support, then install the merged firmware image over USB. Hold BOOT only if the flasher asks you to enter download mode; never hold it at every power-up.</p>
         </div>
@@ -329,17 +435,18 @@
     <section class="section" id="status">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">05 · Status &amp; limits</p>
+          <p class="eyebrow">06 · Status &amp; limits</p>
           <h2>What is verified — and what is not</h2>
-          <p class="section-lede">The enclosure CAD has automated geometry checks. The firmware compiles and host tests pass. Physical hardware has not been available yet, so the following items are documented as pending rather than claimed as working.</p>
+          <p class="section-lede">The enclosure CAD has automated geometry checks. The firmware compiles, host tests pass, and dual-slot OTA migration and rollback were validated on the bench target. Remaining hardware and host-platform flows are documented as pending rather than claimed as working.</p>
         </div>
         <div class="split">
           <div class="panel panel-ok">
             <h3>Verified now</h3>
             <ul class="check-list">
               <li>Enclosure STL geometry, watertightness and 21 automated CAD tests.</li>
-              <li>Host unit tests for UI particles/transitions, config validation and schema-2 fields, network/tailnet logic and VPN IPv4/IPv6 plus same-user policy.</li>
-              <li>ESP-IDF v5.5.7 builds for ESP32-S3, default and VPN-disabled variants, with 4 MB image fit.</li>
+              <li>Host unit tests for UI particles/states/glyphs, config validation and schema-2 fields, network/tailnet logic, OTA logic/health, SSH-agent protocol/CTAP2 session and shared portal busy guard.</li>
+              <li>VPN IPv4/IPv6 plus same-user policy host tests.</li>
+              <li>ESP-IDF v5.5.7 builds for ESP32-S3 with dual OTA slots and 4 MB flash, plus OTA migration/rollback checks on the bench target.</li>
               <li>Static site asset, manifest and anchor checks.</li>
             </ul>
           </div>
@@ -351,16 +458,17 @@
               <li>SoftAP, captive DNS and portal flows on a real phone/laptop, including APSTA coexistence during browser login.</li>
               <li>BOOT button 3 s recovery and boot-strap behaviour.</li>
               <li>Browser-login link display, Headscale/Tailscale approval and auto-reboot flow.</li>
-              <li>ACME DNS-01 certificate issuance through Headscale/Tailscale <code>/machine/set-dns</code>, HTTPS serving, certificate renewal/restart and MagicDNS FQDN display.</li>
+              <li>ACME DNS-01 certificate issuance through Headscale/Tailscale <code>/machine/set-dns</code>, HTTPS serving, production certificate renewal/restart after the rate-limit window, and MagicDNS FQDN display.</li>
               <li>Tailnet-only HTTPS source blocking and same-user packet filtering, including tagged and unknown peers.</li>
-              <li>Wi-Fi retry, 60 s recovery and 10 min setup timeout timing.</li>
-              <li>Tailscale/Headscale over IPv4-only, dual-stack and IPv6-only networks (control, DERP, STUN, tunnel); direct IPv4 UDP paths; IPv6 direct UDP is not implemented.</li>
-              <li>Memory use without PSRAM, Wi-Fi range, power draw, thermals and battery runtime.</li>
+              <li>Tailnet-only <code>/api/ota</code> upload/error handling and <code>/api/agent/request</code> end-to-end from a real tailnet peer.</li>
+              <li>YubiKey USB-C OTG host-mode wiring with powered 5 V VBUS, resident <code>ssh:</code> credential enumeration, touch-to-sign, timeout/disconnect handling and agent/OTA display states.</li>
+              <li>Memory use without PSRAM, task stacks, Wi-Fi range, power draw, thermals and battery runtime.</li>
+              <li>macOS bridge app/launch script and minimal askpass particle window runtime (Linux host checks pass; Swift/macOS tooling pending).</li>
               <li>Browser Web Serial flashing on supported Chrome/Edge systems.</li>
             </ul>
           </div>
         </div>
-        <p class="fine center">MIRA ONE is a hobby project. No physical print, electrical, RF, VPN or flashing test has been performed. This page is not tested on hardware.</p>
+        <p class="fine center">MIRA ONE is a hobby project. No physical print, electrical or RF test has been performed, and several hardware/agent flows remain pending. This page is not tested on hardware.</p>
       </div>
     </section>
   </main>

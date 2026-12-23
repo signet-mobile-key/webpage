@@ -23,9 +23,15 @@ REQUIRED_PHRASES = [
     "revocable",
     "not tested on hardware",
     "pending hardware tests",
+    "ssh-agent bridge",
+    "self-contained",
+    "no system vpn",
+    "ssh_auth_sock",
+    "askpass",
+    "verified tls",
 ]
 
-REQUIRED_IDS = ["build", "wiring", "firmware", "flash", "status"]
+REQUIRED_IDS = ["build", "wiring", "firmware", "agent", "flash", "status"]
 REQUIRED_SCRIPT = "vendor/esp-web-tools/dist/web/install-button.js"
 
 

@@ -1,11 +1,15 @@
 # MIRA ONE site
 
-Static single-page hardware guide, firmware overview and browser flasher for
-MIRA ONE. No framework, no CDN and no external fonts or images: all assets are
-local.
+Static single-page hardware guide, firmware overview, SSH-agent bridge guide and
+browser flasher for MIRA ONE. No framework, no CDN and no external fonts or
+images: all assets are local.
 
-This is the `esp32_site` repository. Companion repositories are
-`esp32_case` (enclosure/CAD) and `esp32_firmware` (ESP-IDF firmware).
+This is the `esp32_site` repository, with remote `origin` set to
+`git@github.com:signet-mobile-key/webpage.git` and assumed to be hosted on
+GitHub Pages. Companion repositories are `esp32_case` (enclosure/CAD),
+`esp32_firmware` (ESP-IDF firmware) and the separate
+`signet-mobile-key/bridge` project (self-contained host SSH-agent bridge and
+minimal macOS askpass particle UI).
 
 ## Build and validate
 
@@ -52,7 +56,7 @@ merged image.
 
 | File | Purpose |
 |---|---|
-| `index.html` | Single-page guide: hardware build, wiring, firmware, flash, status |
+| `index.html` | Single-page guide: hardware build, wiring, firmware, SSH-agent bridge install, flash, status |
 | `styles.css` | Self-contained dark responsive styling and reduced-motion-aware particle motif |
 | `app.js` | Mobile navigation toggle and esptool command copy helper only |
 | `assets/` | Copies of the OpenSCAD preview renders (`hero`, `front`, `back`, `exploded`) |
@@ -76,8 +80,8 @@ checker/tests.
 ## Status
 
 The site, links, manifest and vendored module graph are checked automatically.
-The hardware instructions are derived from the CAD/tests and the flasher is
-built, but **no physical hardware print, fit, electrical, VPN, ACME/HTTPS or
-browser flashing test has been performed yet**. The page describes the normal
-HTTPS config UI, MagicDNS FQDN and tailnet/same-user access controls as
-compile/host-verified only and states this explicitly.
+The hardware instructions are derived from the CAD/tests, the flasher is built,
+firmware host tests pass, and dual-slot OTA migration/rollback were validated on
+the bench target. Physical print/fit/electrical/RF tests, YubiKey USB-C OTG touch
+flows and the native macOS askpass runtime remain pending. The page states these
+limits explicitly rather than claiming they are verified.
