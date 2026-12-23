@@ -62,10 +62,27 @@ merged image.
 | `index.html` | Single-page guide: hardware build, wiring, firmware, SSH-agent bridge install, flash, status |
 | `styles.css` | Self-contained Graphite Blueprint styling: cool graphite/blueprint palette, technical typography, ruler/grid motifs, inline line-art styling and reduced-motion-aware motion |
 | `app.js` | Mobile navigation, active-section nav state, scroll reveal, simulated round-display glyphs and command copy helper |
-| `assets/` | Signet One OpenSCAD preview renders (`hero`, `front`, `back`, `exploded`) synced from the case repository |
+| `assets/` | Signet One hero render plus local blueprint vector diagrams (`front-shell.svg`, `rear-cover.svg`, `exploded-stack.svg`); case preview renders are synced from the case repository |
 | `firmware/` | Generated merged image and ESP Web Tools manifest (ignored; created by build/deploy) |
 | `scripts/` | Site assembly, validation and checker unit tests |
 | `vendor/esp-web-tools/` | Vendored `esp-web-tools` 10.5.2 browser bundle used by `<esp-web-install-button>` |
+
+## Swappable media slots
+
+Future rendered hero shots or videos can replace the current media without
+changing layout or the checker's local-asset rules:
+
+- **Hero** — `.hero-figure` is a fixed 1:1 slot. Replace `assets/hero.png`, or
+  swap the `<img>` for a local looping `<video muted autoplay loop playsinline>`
+  with the same 1:1 framing. `object-fit: contain` preserves the slot.
+- **Section headings** — each `.section-glyph` is a fixed round slot (132px
+  desktop, 96px mobile). The `.glyph-canvas` element can be replaced by a local
+  `<img class="glyph-media">` or looping `<video class="glyph-media">`; the
+  glyph script only binds canvases carrying `data-glyph`.
+- **Build plates** — `.image-card img` reserves a 900:620 frame and
+  `.exploded-art` reserves 1200:720 inside a horizontal scroll container, so
+  local vector artwork and rendered replacements can be exchanged by keeping
+  those aspect ratios. All media must remain local (no external URLs).
 
 ## Vendored ESP Web Tools
 

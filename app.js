@@ -58,7 +58,7 @@
 
   /* Gentle scroll reveal for sections, cards and line figures */
   var revealTargets = document.querySelectorAll(
-    ".section-head, .feature-grid, .image-card, .exploded-card, .line-figure, .split > *, .steps, .callout, .card, .flash-panel"
+    ".section-head, .feature-grid, .image-card, .exploded-card, .line-figure, .fit-card, .detail-item, .split > *, .steps, .callout, .card, .flash-panel"
   );
   Array.prototype.forEach.call(revealTargets, function (el) { el.classList.add("reveal"); });
   if (reduceMotion || !("IntersectionObserver" in window)) {
