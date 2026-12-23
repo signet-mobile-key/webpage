@@ -62,7 +62,7 @@ merged image.
 | `index.html` | Single-page guide: hardware build, wiring, firmware, SSH-agent bridge install, flash, status |
 | `styles.css` | Self-contained Graphite Blueprint styling: cool graphite/blueprint palette, technical typography, ruler/grid motifs, inline line-art styling and reduced-motion-aware motion |
 | `app.js` | Mobile navigation, active-section nav state, scroll reveal, simulated round-display glyphs and command copy helper |
-| `assets/` | Signet One hero render plus local blueprint vector diagrams (`front-shell.svg`, `rear-cover.svg`, `exploded-stack.svg`); case preview renders are synced from the case repository |
+| `assets/` | Signet One hero render plus local blueprint vector diagrams (`front-shell.svg`, `rear-cover.svg`); case preview renders are synced from the case repository |
 | `firmware/` | Generated merged image and ESP Web Tools manifest (ignored; created by build/deploy) |
 | `scripts/` | Site assembly, validation and checker unit tests |
 | `vendor/esp-web-tools/` | Vendored `esp-web-tools` 10.5.2 browser bundle used by `<esp-web-install-button>` |
@@ -79,10 +79,9 @@ changing layout or the checker's local-asset rules:
   desktop, 96px mobile). The `.glyph-canvas` element can be replaced by a local
   `<img class="glyph-media">` or looping `<video class="glyph-media">`; the
   glyph script only binds canvases carrying `data-glyph`.
-- **Build plates** — `.image-card img` reserves a 900:620 frame and
-  `.exploded-art` reserves 1200:720 inside a horizontal scroll container, so
-  local vector artwork and rendered replacements can be exchanged by keeping
-  those aspect ratios. All media must remain local (no external URLs).
+- **Build plates** — `.image-card img` reserves a 900:620 frame, so local
+  vector artwork and rendered replacements can be exchanged by keeping that
+  aspect ratio. All media must remain local (no external URLs).
 
 ## Vendored ESP Web Tools
 
