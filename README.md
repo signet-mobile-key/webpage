@@ -4,15 +4,12 @@ Static single-page hardware guide, firmware overview, SSH-agent bridge guide and
 browser flasher for **Signet One** — *Your key, on the move.* No framework, no
 CDN and no external fonts or images: all assets are local.
 
-Historical records and evidence may retain the former working name (MIRA) for
-provenance; live hostname defaults and examples remain `mira-one`.
-
 This is the `esp32_site` repository, with remote `origin` set to
 `git@github.com:signet-mobile-key/webpage.git` and assumed to be hosted on
 GitHub Pages. Companion repositories are `esp32_case` (enclosure/CAD),
 `esp32_firmware` (ESP-IDF firmware) and the separate
 `signet-mobile-key/bridge` project (self-contained host SSH-agent bridge and
-minimal macOS askpass particle UI).
+minimal macOS askpass glyph window).
 
 ## Build and validate
 
@@ -33,11 +30,8 @@ that sibling checkout exists. Override sibling locations with
 rebuilding or replacing them. Sync of case previews can be disabled with
 `SIGNET_SYNC_CASE_ASSETS=0`.
 
-Legacy `MIRA_FIRMWARE_REPO`, `MIRA_FIRMWARE_DIST`, `MIRA_CASE_REPO`,
-`MIRA_SKIP_FIRMWARE` and `MIRA_SYNC_CASE_ASSETS` environment variables are
-still accepted as fallbacks when the corresponding `SIGNET_*` variable is
-unset; prefer the `SIGNET_*` names. The generated `firmware/` directory is
-ignored and never committed; deployment must build or provide those artifacts.
+The generated `firmware/` directory is ignored and never committed; deployment
+must build or provide those artifacts.
 
 To validate only the existing generated files:
 
@@ -66,8 +60,8 @@ merged image.
 | File | Purpose |
 |---|---|
 | `index.html` | Single-page guide: hardware build, wiring, firmware, SSH-agent bridge install, flash, status |
-| `styles.css` | Self-contained dark responsive styling and reduced-motion-aware particle motif |
-| `app.js` | Mobile navigation toggle and esptool command copy helper only |
+| `styles.css` | Self-contained editorial styling, inline line-art styling and reduced-motion-aware motion |
+| `app.js` | Mobile navigation, active-section nav state, scroll reveal, simulated round-display glyphs and command copy helper |
 | `assets/` | Signet One OpenSCAD preview renders (`hero`, `front`, `back`, `exploded`) synced from the case repository |
 | `firmware/` | Generated merged image and ESP Web Tools manifest (ignored; created by build/deploy) |
 | `scripts/` | Site assembly, validation and checker unit tests |
@@ -90,7 +84,7 @@ checker/tests.
 
 The site, links, manifest and vendored module graph are checked automatically.
 The hardware instructions are derived from the CAD/tests, the flasher is built,
-firmware host tests pass, and dual-slot OTA migration/rollback were validated on
+firmware host tests pass, and dual-slot OTA and rollback were validated on
 the bench target. Physical print/fit/electrical/RF tests, YubiKey USB-C OTG touch
 flows and the native macOS askpass runtime remain pending. The page states these
 limits explicitly rather than claiming they are verified.

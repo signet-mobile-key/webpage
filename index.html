@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Signet One — your key, on the move. Build, wire, configure and flash the round-display ESP32-S3 enclosure.">
+  <meta name="description" content="Signet One — your key, on the move. A pocket-sized ESP32-S3 hardware signer with a round display, YubiKey SSH-agent bridge and browser firmware installer.">
   <title>Signet One — your key, on the move</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
@@ -13,13 +13,11 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="Signet One home">
-        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
-          <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/>
-          <circle cx="22" cy="22" r="15" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-dasharray="3 5"/>
-          <circle cx="22" cy="22" r="7" fill="var(--violet)" opacity=".85"/>
-          <circle cx="35" cy="14" r="2.2" fill="var(--teal)"/>
-          <circle cx="10" cy="27" r="1.8" fill="var(--cyan)"/>
-          <circle cx="26" cy="36" r="1.6" fill="var(--violet)"/>
+        <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+          <circle cx="22" cy="22" r="19.5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".35"/>
+          <circle cx="22" cy="22" r="13" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="22" cy="22" r="4.2" fill="var(--accent)"/>
+          <path d="M22 2.5v5M22 36.5v5M2.5 22h5M36.5 22h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".45"/>
         </svg>
         <span>Signet One</span>
       </a>
@@ -39,10 +37,7 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-particles" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
+      <div class="hero-dots" aria-hidden="true">
         <span></span><span></span><span></span><span></span><span></span>
         <span></span><span></span><span></span><span></span><span></span>
       </div>
@@ -53,8 +48,8 @@
             <span class="badge badge-warn">Not tested on hardware</span>
           </div>
           <p class="eyebrow">ESP32-S3 · round GC9A01 · 3D-printed shell</p>
-          <h1>A tiny round display that actually fits a battery.</h1>
-          <p class="lede">Your key, on the move. Signet One is a single-display desktop enclosure, a particle-art firmware UI, a captive setup portal, optional Tailscale/Headscale VPN connectivity, an automatic HTTPS certificate for its MagicDNS name and a self-contained SSH-agent bridge for a USB-C YubiKey. Print it, wire it, flash it in the browser, then sign from your laptop.</p>
+          <h1>Your key, on the move.</h1>
+          <p class="lede">Signet One is a pocket-sized hardware signer: a round display with animated glyph states in a 3D-printed enclosure. It opens its own captive setup portal, joins an optional Tailscale or Headscale tailnet, serves HTTPS on its MagicDNS name, and bridges a USB-C YubiKey to your laptop as a self-contained SSH-agent bridge. Print it, wire it, flash it in the browser, then sign from your laptop.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#flash">Flash firmware</a>
             <a class="button button-ghost" href="#agent">Install SSH agent</a>
@@ -66,19 +61,40 @@
             <div><dt>Display</dt><dd>1.28&quot; 240 × 240</dd></div>
           </dl>
         </div>
-        <figure class="hero-figure">
-          <img src="assets/hero.png" alt="Rendered preview of the Signet One enclosure with round display" width="720" height="720">
-          <figcaption>OpenSCAD preview render — placeholder electronics, not a photograph.</figcaption>
-        </figure>
+        <div class="hero-stage">
+          <div class="hero-orbit" aria-hidden="true">
+            <svg viewBox="0 0 600 600" focusable="false">
+              <g class="orbit-spin">
+                <circle cx="300" cy="300" r="286" class="orbit-line"/>
+                <circle cx="300" cy="300" r="270" class="orbit-dash" stroke-dasharray="1 11"/>
+                <circle cx="300" cy="14" r="4.5" class="orbit-node"/>
+              </g>
+              <g class="orbit-spin orbit-reverse">
+                <circle cx="300" cy="300" r="244" class="orbit-line"/>
+                <circle cx="300" cy="56" r="3" class="orbit-node orbit-node-soft"/>
+              </g>
+              <path d="M300 14 A286 286 0 0 1 502 98" class="orbit-arc"/>
+            </svg>
+          </div>
+          <figure class="hero-figure">
+            <img src="assets/hero.png" alt="Rendered preview of the Signet One enclosure with round display" width="720" height="720">
+            <figcaption>OpenSCAD preview render — placeholder electronics, not a photograph.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section class="section" id="build">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">01 · Hardware</p>
-          <h2>Print, fit, assemble</h2>
-          <p class="section-lede">Two printed parts, four heat-set inserts, one display, one microcontroller and a LiPo cell. The STL files are already oriented for printing without supports.</p>
+          <span class="section-glyph" aria-hidden="true">
+            <canvas class="glyph-canvas" data-glyph="gear" width="128" height="128">Gear display glyph</canvas>
+          </span>
+          <div class="section-head-copy">
+            <p class="eyebrow">01 · Hardware</p>
+            <h2>Print, fit, assemble</h2>
+            <p class="section-lede">Two printed parts, four heat-set inserts, one display, one microcontroller and a LiPo cell. The STL files are already oriented for printing without supports.</p>
+          </div>
         </div>
 
         <div class="feature-grid">
@@ -133,6 +149,61 @@
         </div>
 
         <h3>Assembly steps</h3>
+        <figure class="line-figure">
+          <div class="line-scroll">
+          <svg class="line-art" viewBox="0 0 1040 280" role="img" aria-label="Exploded side-view schematic of Signet One: front shell, round display, ESP32-S3 board, optional 5 V input with diode D1, LiPo cell and rear cover aligned along one assembly axis." focusable="false">
+            <g class="layer-1">
+              <line x1="30" y1="140" x2="1010" y2="140" class="ln ln-soft" stroke-dasharray="3 8"/>
+              <path d="M1004 134 L1014 140 L1004 146" class="ln ln-soft"/>
+              <rect x="80" y="64" width="54" height="152" rx="15" class="ln" pathLength="1"/>
+              <circle cx="107" cy="128" r="31" class="ln" pathLength="1"/>
+              <circle cx="107" cy="128" r="23" class="ln ln-soft" pathLength="1"/>
+              <rect x="96" y="194" width="22" height="8" rx="3" class="ln ln-soft" pathLength="1"/>
+            </g>
+            <g class="layer-2">
+              <circle cx="218" cy="124" r="42" class="ln" pathLength="1"/>
+              <circle cx="218" cy="124" r="33" class="ln ln-soft" pathLength="1"/>
+              <rect x="205" y="164" width="26" height="44" rx="4" class="ln" pathLength="1"/>
+            </g>
+            <g class="layer-3">
+              <rect x="300" y="80" width="62" height="120" rx="8" class="ln" pathLength="1"/>
+              <rect x="318" y="190" width="26" height="14" rx="4" class="ln ln-soft" pathLength="1"/>
+              <path d="M312 96h12M312 104h12M312 112h12" class="ln ln-soft"/>
+            </g>
+            <g class="layer-4">
+              <rect x="402" y="110" width="46" height="54" rx="6" class="ln" pathLength="1"/>
+              <path d="M362 128 H371 M389 128 H402" class="ln ln-accent" pathLength="1"/>
+              <path d="M371 119 L389 128 L371 137 Z" class="ln ln-accent" pathLength="1"/>
+              <line x1="389" y1="117" x2="389" y2="139" class="ln ln-accent" pathLength="1"/>
+            </g>
+            <g class="layer-5">
+              <rect x="520" y="98" width="140" height="84" rx="12" class="ln" pathLength="1"/>
+              <rect x="534" y="112" width="112" height="56" rx="7" class="ln ln-soft" pathLength="1"/>
+              <path d="M550 132v16M542 140h16M568 140h14" class="ln" pathLength="1"/>
+            </g>
+            <g class="layer-6">
+              <rect x="730" y="62" width="46" height="156" rx="15" class="ln" pathLength="1"/>
+              <rect x="742" y="92" width="22" height="78" rx="6" class="ln ln-soft" pathLength="1"/>
+              <path d="M744 184v20M749 184v20M754 184v20M759 184v20" class="ln ln-soft"/>
+              <circle cx="696" cy="88" r="7" class="ln" pathLength="1"/>
+              <path d="M691 88h10M696 83v10" class="ln ln-soft"/>
+              <circle cx="696" cy="192" r="7" class="ln" pathLength="1"/>
+              <path d="M691 192h10M696 187v10" class="ln ln-soft"/>
+            </g>
+            <g class="sv-labels">
+              <text x="107" y="246" text-anchor="middle"><tspan class="sv-num">01</tspan> Front shell</text>
+              <text x="218" y="246" text-anchor="middle"><tspan class="sv-num">02</tspan> Display</text>
+              <text x="331" y="246" text-anchor="middle"><tspan class="sv-num">03</tspan> ESP32-S3</text>
+              <text x="425" y="246" text-anchor="middle"><tspan class="sv-num">04</tspan> 5 V input</text>
+              <text x="590" y="246" text-anchor="middle"><tspan class="sv-num">05</tspan> LiPo 1000 mAh</text>
+              <text x="753" y="246" text-anchor="middle"><tspan class="sv-num">06</tspan> Rear cover</text>
+              <text x="892" y="126" text-anchor="end" class="sv-sub">assembly axis →</text>
+              <text x="425" y="88" text-anchor="middle" class="sv-sub sv-accent">D1</text>
+            </g>
+          </svg>
+          </div>
+          <figcaption class="line-caption"><strong>Assembly, layer by layer.</strong> Front shell, round display, ESP32-S3, optional 5 V input with D1, LiPo cell and rear cover align along one axis; two of the four M3 × 8 screws are shown. Exact fit is covered by the steps below and the exploded render.</figcaption>
+        </figure>
         <ol class="steps">
           <li><strong>Clean and dry-fit.</strong> Remove strings and support residue; check screws, inserts, display and board before assembly.</li>
           <li><strong>Install heat-set inserts.</strong> Melt four CNC Kitchen M3 standard inserts into the rear-facing bores of the front shell at roughly 200–230 °C. Keep them straight and flush; use fume extraction.</li>
@@ -156,9 +227,14 @@
     <section class="section section-alt" id="wiring">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">02 · Wiring</p>
-          <h2>Power and signal, without surprises</h2>
-          <p class="section-lede">All connections are point-to-point 26–28 AWG wire. The pinout below is a proposal and has <strong>not been verified on a physical board</strong> — read the silkscreen and pinout of your specific SuperMini and display before soldering.</p>
+          <span class="section-glyph" aria-hidden="true">
+            <canvas class="glyph-canvas" data-glyph="power" width="128" height="128">Power display glyph</canvas>
+          </span>
+          <div class="section-head-copy">
+            <p class="eyebrow">02 · Wiring</p>
+            <h2>Power and signal, without surprises</h2>
+            <p class="section-lede">All connections are point-to-point 26–28 AWG wire. The pinout below is a proposal and has <strong>not been verified on a physical board</strong> — read the silkscreen and pinout of your specific SuperMini and display before soldering.</p>
+          </div>
         </div>
 
         <div class="callout callout-warn">
@@ -186,11 +262,6 @@
           </div>
           <div>
             <h3>Second 5 V input (optional top breakout)</h3>
-            <div class="diagram" role="img" aria-label="Wiring diagram: breakout VBUS through Schottky diode D1 to ESP32 5V, GND to GND, data and CC pins unconnected">
-              <div class="diagram-row"><span class="diagram-box">Breakout VBUS</span><span class="arrow">→</span><span class="diagram-box accent">D1 anode → cathode</span><span class="arrow">→</span><span class="diagram-box">ESP32 5V</span></div>
-              <div class="diagram-row"><span class="diagram-box">Breakout GND</span><span class="arrow">→</span><span class="diagram-box">ESP32 GND</span></div>
-              <div class="diagram-row muted">D+, D−, CC1, CC2 stay unconnected</div>
-            </div>
             <ul class="check-list">
               <li><strong>D1</strong> is a Schottky diode (1N5819, SS14 or SS34; ≥ 1 A, ≥ 40 V). The ring marks the cathode and points to the ESP32 <code>5V</code> pin.</li>
               <li><strong>D1 is required</strong> if top and bottom USB-C ports can be powered at the same time. Otherwise connect only one 5 V source at a time.</li>
@@ -199,6 +270,63 @@
             </ul>
           </div>
         </div>
+
+        <figure class="line-figure">
+          <div class="line-scroll">
+          <svg class="line-art" viewBox="0 0 1040 345" role="img" aria-label="Wiring diagram: USB-C breakout VBUS through Schottky diode D1 to ESP32 5V, GND to GND, data and CC pins unconnected; LiPo red to B+, black to B−; display VCC to 3V3 only." focusable="false">
+            <g class="layer-1">
+              <rect x="30" y="62" width="210" height="190" rx="10" class="ln" pathLength="1"/>
+              <line x1="30" y1="120" x2="240" y2="120" class="ln ln-soft" pathLength="1"/>
+              <circle cx="240" cy="144" r="3" class="fill-ink"/>
+              <circle cx="240" cy="182" r="3" class="fill-ink"/>
+              <text x="48" y="92" class="sv-title">USB-C 5 V breakout</text>
+              <text x="48" y="108" class="sv-sub">optional top input</text>
+              <text x="48" y="148" class="sv-label">VBUS</text>
+              <text x="48" y="186" class="sv-label">GND</text>
+              <text x="48" y="226" class="sv-sub">D+ · D− · CC1 · CC2</text>
+              <text x="48" y="242" class="sv-note">not connected</text>
+            </g>
+            <g class="layer-2">
+              <path d="M240 144 H362" class="ln" pathLength="1"/>
+              <path d="M362 134 L382 144 L362 154 Z" class="ln ln-accent" pathLength="1"/>
+              <line x1="384" y1="133" x2="384" y2="155" class="ln ln-accent" pathLength="1"/>
+              <path d="M384 144 H640" class="ln" pathLength="1"/>
+              <text x="373" y="106" text-anchor="middle" class="sv-label sv-accent">D1 · Schottky diode</text>
+              <text x="373" y="124" text-anchor="middle" class="sv-sub">anode → cathode</text>
+              <text x="373" y="170" text-anchor="middle" class="sv-sub">1N5819 · SS14 · SS34</text>
+              <path d="M240 182 H640" class="ln" pathLength="1"/>
+              <text x="560" y="174" text-anchor="middle" class="sv-sub">GND</text>
+            </g>
+            <g class="layer-3">
+              <rect x="640" y="38" width="190" height="272" rx="10" class="ln" pathLength="1"/>
+              <line x1="640" y1="98" x2="830" y2="98" class="ln ln-soft" pathLength="1"/>
+              <text x="660" y="68" class="sv-title">ESP32-S3</text>
+              <text x="660" y="86" class="sv-sub">SuperMini</text>
+              <circle cx="640" cy="144" r="3" class="fill-ink"/>
+              <circle cx="640" cy="182" r="3" class="fill-ink"/>
+              <circle cx="830" cy="224" r="3" class="fill-ink"/>
+              <circle cx="830" cy="264" r="3" class="fill-ink"/>
+              <circle cx="830" cy="292" r="3" class="fill-ink"/>
+              <text x="660" y="148" class="sv-label">5V</text>
+              <text x="660" y="186" class="sv-label">GND</text>
+              <text x="812" y="228" text-anchor="end" class="sv-label">3V3</text>
+              <text x="812" y="268" text-anchor="end" class="sv-label">B+</text>
+              <text x="812" y="296" text-anchor="end" class="sv-label">B−</text>
+              <rect x="705" y="304" width="60" height="10" rx="5" class="ln ln-soft" pathLength="1"/>
+              <text x="735" y="332" text-anchor="middle" class="sv-sub">USB-C · data + charging</text>
+            </g>
+            <g class="layer-4">
+              <path d="M830 224 H880" class="ln" pathLength="1"/>
+              <text x="886" y="228" class="sv-label">display VCC</text>
+              <text x="886" y="245" class="sv-note">3.3 V only</text>
+              <path d="M830 264 H880 M830 292 H880" class="ln" pathLength="1"/>
+              <text x="886" y="268" class="sv-label">LiPo + (red)</text>
+              <text x="886" y="296" class="sv-label">LiPo − (black)</text>
+            </g>
+          </svg>
+          </div>
+          <figcaption class="line-caption"><strong>Two power paths, one ground.</strong> Breakout VBUS → D1 (anode → cathode) → ESP32 5V and breakout GND → ESP32 GND. D+, D−, CC1 and CC2 stay unconnected. LiPo red → B+/BAT, black → B−; display VCC → 3V3 only, never 5 V or B+.</figcaption>
+        </figure>
 
         <div class="split">
           <div>
@@ -242,9 +370,14 @@
     <section class="section" id="firmware">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">03 · Firmware</p>
-          <h2>Particles, setup portal, VPN and HTTPS</h2>
-          <p class="section-lede">A custom GC9A01 renderer drives 512 particles as glyphs, pulses and colour transitions without a full framebuffer. Display ownership runs <strong>APP &gt; NETWORK &gt; DEMO</strong>: network state always wins over the optional demo, and transitions never blank or reset the particle field.</p>
+          <span class="section-glyph" aria-hidden="true">
+            <canvas class="glyph-canvas" data-glyph="wifi" width="128" height="128">Wi-Fi display glyph</canvas>
+          </span>
+          <div class="section-head-copy">
+            <p class="eyebrow">03 · Firmware</p>
+            <h2>Glyph states, setup portal, VPN and HTTPS</h2>
+            <p class="section-lede">A custom GC9A01 renderer drives a 512-dot field that forms glyphs, pulses and colour transitions without a full framebuffer. Display ownership runs <strong>APP &gt; NETWORK &gt; DEMO</strong>: network state always wins over the optional demo, and transitions never blank or reset the display field.</p>
+          </div>
         </div>
 
         <div class="card-grid">
@@ -300,10 +433,52 @@
     <section class="section section-alt" id="agent">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">04 · SSH agent</p>
-          <h2>Sign with a YubiKey over the tailnet</h2>
-          <p class="section-lede">With a USB-C YubiKey plugged into Signet One, the firmware can hold resident <code>sk-ssh-ed25519@openssh.com</code> credentials and require a physical touch for every signature. Your laptop keeps using a normal local <code>SSH_AUTH_SOCK</code>; a small host bridge forwards each bounded agent request to the device's existing tailnet-only HTTPS portal.</p>
+          <span class="section-glyph" aria-hidden="true">
+            <canvas class="glyph-canvas" data-glyph="touch" width="128" height="128">Touch display glyph</canvas>
+          </span>
+          <div class="section-head-copy">
+            <p class="eyebrow">04 · SSH agent</p>
+            <h2>Sign with a YubiKey over the tailnet</h2>
+            <p class="section-lede">With a USB-C YubiKey plugged into Signet One, the firmware can hold resident <code>sk-ssh-ed25519@openssh.com</code> credentials and require a physical touch for every signature. Your laptop keeps using a normal local <code>SSH_AUTH_SOCK</code>; a small host bridge forwards each bounded agent request to the device's existing tailnet-only HTTPS portal.</p>
+          </div>
         </div>
+
+        <figure class="line-figure">
+          <div class="line-scroll">
+          <svg class="line-art" viewBox="0 0 1000 190" role="img" aria-label="Bridge flow diagram: laptop with SSH_AUTH_SOCK and askpass prompt connects through the host bridge, a self-contained userspace tailnet client over verified TLS, to Signet One and a YubiKey that signs on touch." focusable="false">
+            <g class="layer-1">
+              <rect x="14" y="46" width="196" height="96" rx="12" class="ln" pathLength="1"/>
+              <text x="34" y="78" class="sv-title">Laptop</text>
+              <text x="34" y="100" class="sv-sub">SSH_AUTH_SOCK</text>
+              <text x="34" y="120" class="sv-sub">askpass prompt</text>
+            </g>
+            <g class="layer-2">
+              <path d="M210 94 H282" class="ln" pathLength="1"/>
+              <path d="M275 88 L284 94 L275 100" class="ln" pathLength="1"/>
+              <line x1="216" y1="94" x2="282" y2="94" class="flow-pulse" pathLength="100"/>
+              <text x="249" y="78" text-anchor="middle" class="sv-sub">socket</text>
+              <rect x="288" y="46" width="252" height="96" rx="12" class="ln" pathLength="1"/>
+              <text x="308" y="78" class="sv-title">Host bridge</text>
+              <text x="308" y="100" class="sv-sub">self-contained tailnet client</text>
+              <text x="308" y="120" class="sv-sub">verified TLS · port 443</text>
+            </g>
+            <g class="layer-3">
+              <path d="M540 94 H612" class="ln" pathLength="1"/>
+              <path d="M605 88 L614 94 L605 100" class="ln" pathLength="1"/>
+              <line x1="546" y1="94" x2="612" y2="94" class="flow-pulse flow-pulse-2" pathLength="100"/>
+              <text x="579" y="78" text-anchor="middle" class="sv-sub">tailnet</text>
+              <rect x="618" y="46" width="368" height="96" rx="12" class="ln" pathLength="1"/>
+              <text x="638" y="78" class="sv-title">Signet One + YubiKey</text>
+              <text x="638" y="100" class="sv-sub">tailnet-only HTTPS portal</text>
+              <text x="638" y="120" class="sv-sub">physical touch to sign</text>
+              <circle cx="936" cy="94" r="22" class="ln ln-soft" pathLength="1"/>
+              <circle cx="936" cy="94" r="10" class="ln ln-accent" pathLength="1"/>
+              <circle cx="936" cy="94" r="2.5" class="fill-accent"/>
+            </g>
+          </svg>
+          </div>
+          <figcaption class="line-caption"><strong>Keys stay on the device.</strong> The laptop keeps a normal local <code>SSH_AUTH_SOCK</code>; the host bridge relays each bounded agent request over the tailnet using verified TLS, and a physical touch on the YubiKey confirms every signature. The native askpass prompt mirrors the device's glyph display while a request is in flight.</figcaption>
+        </figure>
 
         <div class="split">
           <div class="panel">
@@ -348,7 +523,7 @@ bash tools/signet_ssh_agent_bridge/scripts/build_macos_bundle.sh</code></pre>
 "dist/SignetOneAgent.app/Contents/MacOS/signet-ssh-agent-bridge" serve \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
-  --host mira-one</code></pre>
+  --host signet-one</code></pre>
             <p class="fine">macOS defaults: state <code>~/Library/Application Support/Signet One/tsrs_keys.json</code> and socket <code>~/Library/Application Support/Signet One/ssh-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>. The state file is stored with mode <code>0600</code>; auth keys and frames are never logged.</p>
           </div>
           <div>
@@ -362,12 +537,12 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
             <pre><code id="agent-status-cmd">"dist/SignetOneAgent.app/Contents/MacOS/signet-ssh-agent-bridge" status \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
-  --host mira-one --json</code></pre>
+  --host signet-one --json</code></pre>
           </div>
         </div>
 
         <div class="callout">
-          <strong>Minimal askpass particle prompt.</strong> On every agent interaction, a small native macOS askpass window appears with one 240 × 240 circular particle surface, a short status line and Cancel. It mirrors the device's particle UI (same state glyphs, palettes and motion), shows phases such as <code>AGENT_WAIT_KEY</code>, <code>AGENT_WAIT_TOUCH</code>, <code>AGENT_SIGNED</code> and <code>AGENT_ERROR</code>, and hides again after the terminal state. It is not a password or PIN prompt: v1 signing is touch-only (<code>uv=false</code>), and the helper never asks for, echoes or logs secrets. Cancel aborts an in-flight request; a missing helper logs a non-fatal warning and agent operations continue.
+          <strong>Minimal askpass glyph prompt.</strong> On every agent interaction, a small native macOS askpass window appears with one 240 × 240 circular display surface, a short status line and Cancel. It mirrors the device's glyph display (same state glyphs, palettes and motion), shows phases such as <code>AGENT_WAIT_KEY</code>, <code>AGENT_WAIT_TOUCH</code>, <code>AGENT_SIGNED</code> and <code>AGENT_ERROR</code>, and hides again after the terminal state. It is not a password or PIN prompt: v1 signing is touch-only (<code>uv=false</code>), and the helper never asks for, echoes or logs secrets. Cancel aborts an in-flight request; a missing helper logs a non-fatal warning and agent operations continue.
         </div>
 
         <h3>Linux and other non-macOS hosts</h3>
@@ -375,15 +550,15 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
         <pre><code id="agent-linux-cmd">cargo run --release --manifest-path tools/signet_ssh_agent_bridge/Cargo.toml -- serve \
   --control-url https://headscale.example \
   --auth-key-file "$HOME/.config/signet-one/headscale-auth.key" \
-  --host mira-one</code></pre>
-        <p class="fine">Non-macOS defaults: state <code>~/.local/state/signet-one/tsrs_keys.json</code> and socket <code>/tmp/signet-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>, then set <code>SSH_AUTH_SOCK</code> to the chosen socket. Migrating from an older install: the default socket moved, so pass <code>--sock</code> with your previous path or update <code>SSH_AUTH_SOCK</code>; <code>SIGNET_ASKPASS_BIN</code> is preferred and the legacy <code>MIRA_ASKPASS_BIN</code> remains accepted.</p>
+  --host signet-one</code></pre>
+        <p class="fine">Non-macOS defaults: state <code>~/.local/state/signet-one/tsrs_keys.json</code> and socket <code>/tmp/signet-agent.sock</code>. Override with <code>--state-file</code> and <code>--sock</code>, then set <code>SSH_AUTH_SOCK</code> to the chosen socket. Set <code>SIGNET_ASKPASS_BIN</code> to point at a custom askpass helper.</p>
 
         <div class="split">
           <div class="panel panel-ok">
             <h3>Staging and troubleshooting</h3>
             <ul class="check-list">
               <li><strong>Staging certificates:</strong> add <code>--cafile /path/to/staging-root.pem</code> while testing against the staging ACME setup. Production uses built-in WebPKI roots; there is no insecure TLS mode.</li>
-              <li><strong>Peer discovery:</strong> the bridge looks for an online tailnet peer named <code>mira-one</code> by default. Pass <code>--name</code>, <code>--host</code> or <code>--ip</code> if discovery is ambiguous or unavailable.</li>
+              <li><strong>Peer discovery:</strong> pass <code>--host signet-one</code> to name the device peer, or use <code>--name</code> / <code>--ip</code> if discovery is ambiguous or unavailable.</li>
               <li><strong>Wrong or missing key:</strong> the device shows <code>AGENT_WAIT_KEY</code> or <code>AGENT_ERROR</code>; check the YubiKey is seated, has a resident <code>ssh:</code> credential and is not waiting for a PIN.</li>
               <li><strong>Touch timeout:</strong> a signing request times out into <code>AGENT_ERROR</code>, releases the shared OTA/agent busy guard and returns the display to normal network state.</li>
               <li><strong>Staging vs production ACME:</strong> production issuance is subject to Let's Encrypt rate limits; retest production certificate renewal after the limit window.</li>
@@ -404,9 +579,14 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
     <section class="section" id="flash">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">05 · Flash</p>
-          <h2>Install firmware from the browser</h2>
-          <p class="section-lede">Connect the ESP32-S3 to a desktop browser with Web Serial support, then install the merged firmware image over USB. Hold BOOT only if the flasher asks you to enter download mode; never hold it at every power-up.</p>
+          <span class="section-glyph" aria-hidden="true">
+            <canvas class="glyph-canvas" data-glyph="update" width="128" height="128">Update display glyph</canvas>
+          </span>
+          <div class="section-head-copy">
+            <p class="eyebrow">05 · Flash</p>
+            <h2>Install firmware from the browser</h2>
+            <p class="section-lede">Connect the ESP32-S3 to a desktop browser with Web Serial support, then install the merged firmware image over USB. Hold BOOT only if the flasher asks you to enter download mode; never hold it at every power-up.</p>
+          </div>
         </div>
 
         <div class="flash-panel">
@@ -435,18 +615,23 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
     <section class="section" id="status">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">06 · Status &amp; limits</p>
-          <h2>What is verified — and what is not</h2>
-          <p class="section-lede">The enclosure CAD has automated geometry checks. The firmware compiles, host tests pass, and dual-slot OTA migration and rollback were validated on the bench target. Remaining hardware and host-platform flows are documented as pending rather than claimed as working.</p>
+          <span class="section-glyph" aria-hidden="true">
+            <canvas class="glyph-canvas" data-glyph="check" width="128" height="128">Check display glyph</canvas>
+          </span>
+          <div class="section-head-copy">
+            <p class="eyebrow">06 · Status &amp; limits</p>
+            <h2>What is verified — and what is not</h2>
+            <p class="section-lede">The enclosure CAD has automated geometry checks. The firmware compiles, host tests pass, and dual-slot OTA and rollback were validated on the bench target. Remaining hardware and host-platform flows are documented as pending rather than claimed as working.</p>
+          </div>
         </div>
         <div class="split">
           <div class="panel panel-ok">
             <h3>Verified now</h3>
             <ul class="check-list">
               <li>Enclosure STL geometry, watertightness and 21 automated CAD tests.</li>
-              <li>Host unit tests for UI particles/states/glyphs, config validation and schema-2 fields, network/tailnet logic, OTA logic/health, SSH-agent protocol/CTAP2 session and shared portal busy guard.</li>
+              <li>Host unit tests for UI states, glyphs and animation, config validation and schema-2 fields, network/tailnet logic, OTA logic/health, SSH-agent protocol/CTAP2 session and shared portal busy guard.</li>
               <li>VPN IPv4/IPv6 plus same-user policy host tests.</li>
-              <li>ESP-IDF v5.5.7 builds for ESP32-S3 with dual OTA slots and 4 MB flash, plus OTA migration/rollback checks on the bench target.</li>
+              <li>ESP-IDF v5.5.7 builds for ESP32-S3 with dual OTA slots and 4 MB flash, plus dual-slot OTA and rollback checks on the bench target.</li>
               <li>Static site asset, manifest and anchor checks.</li>
             </ul>
           </div>
@@ -463,7 +648,7 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
               <li>Tailnet-only <code>/api/ota</code> upload/error handling and <code>/api/agent/request</code> end-to-end from a real tailnet peer.</li>
               <li>YubiKey USB-C OTG host-mode wiring with powered 5 V VBUS, resident <code>ssh:</code> credential enumeration, touch-to-sign, timeout/disconnect handling and agent/OTA display states.</li>
               <li>Memory use without PSRAM, task stacks, Wi-Fi range, power draw, thermals and battery runtime.</li>
-              <li>macOS bridge app/launch script and minimal askpass particle window runtime (Linux host checks pass; Swift/macOS tooling pending).</li>
+              <li>macOS bridge app/launch script and minimal askpass glyph window runtime (Linux host checks pass; Swift/macOS tooling pending).</li>
               <li>Browser Web Serial flashing on supported Chrome/Edge systems.</li>
             </ul>
           </div>
@@ -475,7 +660,7 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p><strong>Signet One</strong> — your key, on the move. Open enclosure, firmware and documentation in one workspace.</p>
+      <p><strong>Signet One</strong> — your key, on the move. Pocket hardware signer, enclosure and firmware guide.</p>
       <p class="fine">Images are CAD previews, not photographs. Always verify pinouts and polarity before applying power.</p>
     </div>
   </footer>

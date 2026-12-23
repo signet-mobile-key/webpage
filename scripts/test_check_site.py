@@ -106,7 +106,7 @@ class CheckSiteTests(unittest.TestCase):
         self.assert_fails("missing asset: assets/hero.png")
 
     def test_wrong_manifest_name(self) -> None:
-        edit_manifest(self.site, name="MIRA ONE")
+        edit_manifest(self.site, name="OTHER ONE")
         self.assert_fails("manifest name must be Signet One")
 
     def test_wrong_manifest_version(self) -> None:
@@ -115,7 +115,7 @@ class CheckSiteTests(unittest.TestCase):
 
     def test_wrong_binary_name(self) -> None:
         edit_manifest(self.site, builds=[{
-            "chipFamily": "ESP32-S3", "parts": [{"path": "mira_one-0.1.0.bin", "offset": 0}]}])
+            "chipFamily": "ESP32-S3", "parts": [{"path": "other_one-0.1.0.bin", "offset": 0}]}])
         self.assert_fails("manifest part path must be signet_one-0.1.0.bin")
 
     def test_version_not_shown_on_page(self) -> None:
