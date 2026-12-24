@@ -23,12 +23,12 @@ make check                    # validate existing generated artifacts + tests
 
 By default `site_build.sh` runs `../esp32_firmware/scripts/fw_build.sh`,
 copies `manifest.json` and `signet_one-*.bin` from `../esp32_firmware/dist/`
-into `firmware/`, and refreshes preview assets from `../esp32_case/images/` if
-that sibling checkout exists. Override sibling locations with
-`SIGNET_FIRMWARE_REPO`, `SIGNET_FIRMWARE_DIST`, `SIGNET_CASE_REPO`, or set
-`SIGNET_SKIP_FIRMWARE=1` to validate existing generated artifacts without
-rebuilding or replacing them. Sync of case previews can be disabled with
-`SIGNET_SYNC_CASE_ASSETS=0`.
+into `firmware/`, and refreshes product renders and motion loops from
+`../esp32_case/renders/web/` if that sibling checkout exists. Override sibling
+locations with `SIGNET_FIRMWARE_REPO`, `SIGNET_FIRMWARE_DIST`,
+`SIGNET_CASE_REPO`, or set `SIGNET_SKIP_FIRMWARE=1` to validate existing
+generated artifacts without rebuilding or replacing them. Sync of case render
+assets can be disabled with `SIGNET_SYNC_CASE_ASSETS=0`.
 
 The generated `firmware/` directory is ignored and never committed; deployment
 must build or provide those artifacts.
@@ -62,26 +62,28 @@ merged image.
 | `index.html` | Single-page guide: hardware build, wiring, firmware, SSH-agent bridge install, flash, status |
 | `styles.css` | Self-contained Graphite Blueprint styling: cool graphite/blueprint palette, technical typography, ruler/grid motifs, inline line-art styling and reduced-motion-aware motion |
 | `app.js` | Mobile navigation, active-section nav state, scroll reveal, simulated round-display glyphs and command copy helper |
-| `assets/` | Signet One hero render plus local blueprint vector diagrams (`front-shell.svg`, `rear-cover.svg`); case preview renders are synced from the case repository |
+| `assets/` | Local Blender product renders (WebP stills) and motion loops with posters: hero turntable, part and detail shots, and the optional exploded view |
 | `firmware/` | Generated merged image and ESP Web Tools manifest (ignored; created by build/deploy) |
 | `scripts/` | Site assembly, validation and checker unit tests |
 | `vendor/esp-web-tools/` | Vendored `esp-web-tools` 10.5.2 browser bundle used by `<esp-web-install-button>` |
 
-## Swappable media slots
+## Media slots
 
-Future rendered hero shots or videos can replace the current media without
-changing layout or the checker's local-asset rules:
+Product media is local-only and sized for the Graphite Blueprint layout:
 
-- **Hero** — `.hero-figure` is a fixed 1:1 slot. Replace `assets/hero.png`, or
-  swap the `<img>` for a local looping `<video muted autoplay loop playsinline>`
-  with the same 1:1 framing. `object-fit: contain` preserves the slot.
+- **Hero** — `.hero-figure` is a fixed 1:1 slot. `assets/hero.webp` is the
+  eager-loaded still and no-JS/reduced-motion fallback. The turntable loop
+  (`assets/turntable.webm`/`.mp4`, poster `assets/turntable-poster.webp`) fades
+  in only when motion is allowed, with a pause/play button; reduced-motion
+  visitors keep the still.
 - **Section headings** — each `.section-glyph` is a fixed round slot (132px
   desktop, 96px mobile). The `.glyph-canvas` element can be replaced by a local
   `<img class="glyph-media">` or looping `<video class="glyph-media">`; the
   glyph script only binds canvases carrying `data-glyph`.
-- **Build plates** — `.image-card img` reserves a 900:620 frame, so local
-  vector artwork and rendered replacements can be exchanged by keeping that
-  aspect ratio. All media must remain local (no external URLs).
+- **Build plates** — `.image-card img` and `.render-card img` use 4:3 frames
+  for the Blender part and detail WebP renders. `.motion-plate` holds the
+  optional exploded-view loop, which loads only on play and falls back to its
+  poster. All media must remain local (no external URLs).
 
 ## Vendored ESP Web Tools
 

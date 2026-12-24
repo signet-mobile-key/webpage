@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build/copy firmware artifacts, refresh optional case previews, and validate site.
+# Build/copy firmware artifacts, refresh optional product renders, and validate site.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -34,10 +34,28 @@ else
   cp "$DIST"/signet_one-*.bin "$ROOT/firmware/"
 fi
 
-if [ "$SYNC_CASE_ASSETS" = "1" ] && [ -d "$CASE_REPO/images" ]; then
-  for name in hero front back exploded; do
-    cp "$CASE_REPO/images/$name.png" "$ROOT/assets/$name.png"
-  done
+if [ "$SYNC_CASE_ASSETS" = "1" ] && [ -d "$CASE_REPO/renders/web" ]; then
+  RENDERS="$CASE_REPO/renders/web"
+  copy_render() {
+    if [ -f "$RENDERS/$1" ]; then
+      cp "$RENDERS/$1" "$ROOT/assets/$2"
+    fi
+  }
+  copy_render hero.webp hero.webp
+  copy_render part_front_shell.webp part-front-shell.webp
+  copy_render part_back_cover_interior.webp part-back-cover-interior.webp
+  copy_render closeup_display.webp closeup-display.webp
+  copy_render closeup_usb.webp closeup-usb.webp
+  copy_render closeup_battery.webp closeup-battery.webp
+  copy_render part_esp32.webp part-esp32.webp
+  copy_render part_screws.webp part-screws.webp
+  copy_render rear_34.webp rear-34.webp
+  copy_render loops/turntable.webm turntable.webm
+  copy_render loops/turntable.mp4 turntable.mp4
+  copy_render loops/turntable_poster.webp turntable-poster.webp
+  copy_render loops/exploded.webm exploded.webm
+  copy_render loops/exploded.mp4 exploded.mp4
+  copy_render loops/exploded_poster.webp exploded-poster.webp
 fi
 
 python3 "$ROOT/scripts/check_site.py" "$ROOT"

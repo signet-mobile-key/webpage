@@ -88,9 +88,18 @@
               </g>
             </svg>
           </div>
-          <figure class="hero-figure">
-            <img src="assets/hero.png" alt="Rendered preview of the Signet One enclosure with round display" width="720" height="720">
-            <figcaption>OpenSCAD preview render — placeholder electronics, not a photograph.</figcaption>
+          <figure class="hero-figure" data-hero-loop>
+            <div class="hero-media">
+              <img class="hero-still" src="assets/hero.webp" alt="Blender render of the assembled Signet One enclosure in graphite, showing the debossed SIGNET wordmark, round display and top USB-C slot" width="1200" height="1200" fetchpriority="high">
+              <video class="hero-loop" poster="assets/turntable-poster.webp" width="1200" height="1200" muted loop playsinline preload="none" aria-label="Slow turntable render of the assembled Signet One enclosure">
+                <source src="assets/turntable.webm" type="video/webm">
+                <source src="assets/turntable.mp4" type="video/mp4">
+              </video>
+            </div>
+            <figcaption class="hero-caption">
+              <span>Blender render of the assembled enclosure — stand-in electronics, not a photograph.</span>
+              <button class="media-toggle" type="button" hidden aria-label="Pause turntable rotation">Pause rotation</button>
+            </figcaption>
           </figure>
         </div>
       </div>
@@ -111,8 +120,8 @@
 
         <div class="feature-grid">
           <figure class="image-card">
-            <img src="assets/front-shell.svg" alt="Blueprint illustration of the Signet One front shell showing the round display aperture, SIGNET deboss, bottom USB-C slot and optional top 5 V slot, with numbered callouts 1 to 4" loading="lazy" width="900" height="620">
-            <figcaption><strong>Front shell</strong> — clean front face with round display aperture and both USB-C openings.</figcaption>
+            <img src="assets/part-front-shell.webp" alt="Blender render of the standalone Signet One front shell in graphite, showing the round display aperture, debossed SIGNET wordmark and top USB-C slot" loading="lazy" width="1200" height="900">
+            <figcaption><strong>Front shell</strong> — printed front face with the round display aperture, SIGNET deboss and both USB-C openings. Blender render of the printed part.</figcaption>
             <ol class="feature-key">
               <li><span class="key-num">1</span><span><strong>Display aperture</strong> — ø 33.4 mm opening with the GC9A01 seated behind it.</span></li>
               <li><span class="key-num">2</span><span><strong>SIGNET deboss</strong> — 0.45 mm deep above the display.</span></li>
@@ -121,8 +130,8 @@
             </ol>
           </figure>
           <figure class="image-card">
-            <img src="assets/rear-cover.svg" alt="Blueprint illustration of the Signet One rear cover interior showing the LiPo battery tray, three display clamp posts, retainer platens, five vents, four alignment ribs and four countersunk screw holes, with numbered callouts 1 to 6" loading="lazy" width="900" height="620">
-            <figcaption><strong>Rear cover</strong> — interior layout: battery tray, display posts, retainers, vents, alignment ribs and screw holes.</figcaption>
+            <img src="assets/part-back-cover-interior.webp" alt="Blender render of the Signet One rear cover interior showing the LiPo battery tray, three tapered display clamp posts, retainer platens, five vents, alignment ribs and four countersunk screw holes" loading="lazy" width="1200" height="900">
+            <figcaption><strong>Rear cover</strong> — interior layout: battery tray, display clamp posts, retainers, vents, alignment ribs and screw holes. Blender render of the printed part.</figcaption>
             <ol class="feature-key">
               <li><span class="key-num">1</span><span><strong>Full-depth LiPo tray</strong> — locates the 40 × 30 × 8 mm 803040 cell.</span></li>
               <li><span class="key-num">2</span><span><strong>Three clamp posts</strong> — taper onto the display PCB with 0.2 mm preload.</span></li>
@@ -133,6 +142,34 @@
             </ol>
           </figure>
         </div>
+
+        <div class="render-gallery">
+          <figure class="render-card">
+            <img src="assets/closeup-display.webp" alt="Close-up Blender render of the Signet One display face, showing the lit round display inside the aperture beneath the debossed SIGNET wordmark" loading="lazy" width="1200" height="900">
+            <figcaption><strong>Display face</strong> — 1.28″ round GC9A01 behind the aperture, SIGNET debossed above.</figcaption>
+          </figure>
+          <figure class="render-card">
+            <img src="assets/closeup-usb.webp" alt="Close-up Blender render of the Signet One bottom edge showing the USB-C slot cut through the printed wall" loading="lazy" width="1200" height="900">
+            <figcaption><strong>Bottom USB-C slot</strong> — data, programming and charging for the ESP32-S3 SuperMini.</figcaption>
+          </figure>
+          <figure class="render-card">
+            <img src="assets/closeup-battery.webp" alt="Blender render of the 803040 lithium-polymer cell aligning with the battery tray and clamp posts on the rear cover" loading="lazy" width="1200" height="900">
+            <figcaption><strong>Battery bay</strong> — 803040 3.7 V 1000 mAh LiPo cell seats in the full-depth rear-cover tray.</figcaption>
+          </figure>
+          <figure class="render-card">
+            <img src="assets/part-esp32.webp" alt="Blender render of the stand-in ESP32-S3 SuperMini board showing the PCB, castellated pads, antenna area and USB-C connector" loading="lazy" width="1200" height="900">
+            <figcaption><strong>ESP32-S3 SuperMini</strong> — stand-in board render; slides between the lower carrier rails.</figcaption>
+          </figure>
+          <figure class="render-card">
+            <img src="assets/part-screws.webp" alt="Blender render of four M3 countersunk screws with hex sockets" loading="lazy" width="1200" height="900">
+            <figcaption><strong>Fasteners</strong> — four M3 × 8 countersunk screws into the front-shell heat-set inserts.</figcaption>
+          </figure>
+          <figure class="render-card">
+            <img src="assets/rear-34.webp" alt="Blender render of the closed Signet One enclosure from the rear, showing the debossed SIGNET and ESP32-S3 · 1× GC9A01 lettering, five vents and four countersunk screws" loading="lazy" width="1200" height="900">
+            <figcaption><strong>Closed enclosure</strong> — rear cover with lettering, five vents and four countersunk screws.</figcaption>
+          </figure>
+        </div>
+        <p class="fine render-note">Blender renders of the enclosure geometry with stand-in electronics — not photographs.</p>
 
         <h3>Bill of materials</h3>
         <div class="table-scroll">
@@ -352,6 +389,21 @@
           </svg>
           </div>
           <figcaption class="line-caption"><strong>Assembly, layer by layer.</strong> Front shell with four heat-set inserts, GC9A01 display, ESP32-S3 SuperMini, optional 5 V input with D1, 803040 LiPo cell and rear cover align along one axis. Four M3 × 8 screws secure the rear cover into the inserts; exact fits are covered by the steps and detail plates below. On a narrow screen, scroll the drawing sideways.</figcaption>
+        </figure>
+
+        <figure class="motion-plate" data-motion-player>
+          <div class="motion-media">
+            <img class="motion-poster" src="assets/exploded-poster.webp" alt="Exploded Blender render of Signet One along one assembly axis: front shell with heat-set inserts, GC9A01 display, ESP32-S3 SuperMini, optional 5 V breakout with D1, 803040 LiPo cell, rear cover and four M3 screws" width="800" height="800" loading="lazy">
+            <video class="motion-video" poster="assets/exploded-poster.webp" width="800" height="800" muted loop playsinline preload="none" aria-label="Exploded assembly animation of Signet One">
+              <source src="assets/exploded.webm" type="video/webm">
+              <source src="assets/exploded.mp4" type="video/mp4">
+            </video>
+            <button class="motion-toggle" type="button" hidden aria-label="Play exploded assembly animation">Play exploded view</button>
+          </div>
+          <figcaption>
+            <span class="motion-kicker">Optional motion render</span>
+            <strong>Exploded motion.</strong> Press play to load an animated exploded view of the same stack — the poster is shown until then. Stand-in electronics; Blender render.
+          </figcaption>
         </figure>
 
         <h4>Key assembly actions</h4>

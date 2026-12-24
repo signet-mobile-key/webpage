@@ -58,7 +58,7 @@
 
   /* Gentle scroll reveal for sections, cards and line figures */
   var revealTargets = document.querySelectorAll(
-    ".section-head, .feature-grid, .image-card, .line-figure, .fit-card, .split > *, .steps, .callout, .card, .flash-panel"
+    ".section-head, .feature-grid, .image-card, .render-gallery, .render-card, .line-figure, .motion-plate, .fit-card, .split > *, .steps, .callout, .card, .flash-panel"
   );
   Array.prototype.forEach.call(revealTargets, function (el) { el.classList.add("reveal"); });
   if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -382,6 +382,86 @@
   }
 
   Array.prototype.forEach.call(document.querySelectorAll(".glyph-canvas[data-glyph]"), drawGlyph);
+
+  /* Product render loops: hero turntable and optional exploded view */
+  var heroLoop = document.querySelector("[data-hero-loop]");
+  if (heroLoop && !reduceMotion) {
+    var heroVideo = heroLoop.querySelector("video");
+    var heroToggle = heroLoop.querySelector(".media-toggle");
+    if (heroVideo && heroToggle) {
+      var heroStarted = false;
+      var failHero = function () {
+        heroStarted = false;
+        heroLoop.classList.remove("is-video");
+        heroToggle.hidden = true;
+      };
+      var startHero = function () {
+        if (heroStarted) return;
+        heroStarted = true;
+        heroLoop.classList.add("is-video");
+        var attempt = heroVideo.play();
+        if (attempt && attempt.then) {
+          attempt.then(function () {
+            if (heroStarted) heroToggle.hidden = false;
+          }).catch(failHero);
+        } else {
+          heroToggle.hidden = false;
+        }
+      };
+      startHero();
+      heroVideo.addEventListener("error", failHero);
+      heroToggle.addEventListener("click", function () {
+        if (heroVideo.paused) {
+          var resume = heroVideo.play();
+          var markPlaying = function () {
+            heroToggle.textContent = "Pause rotation";
+            heroToggle.setAttribute("aria-label", "Pause turntable rotation");
+          };
+          if (resume && resume.then) resume.then(markPlaying).catch(failHero);
+          else markPlaying();
+        } else {
+          heroVideo.pause();
+          heroToggle.textContent = "Play rotation";
+          heroToggle.setAttribute("aria-label", "Play turntable rotation");
+        }
+      });
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-motion-player]"), function (player) {
+    var video = player.querySelector("video");
+    var button = player.querySelector(".motion-toggle");
+    if (!video || !button) return;
+    if (reduceMotion) {
+      button.hidden = true;
+      return;
+    }
+    button.hidden = false;
+    var syncPlayer = function () {
+      var playing = !video.paused && !video.ended;
+      player.classList.toggle("is-playing", playing);
+      button.textContent = playing ? "Pause exploded view" : "Play exploded view";
+      button.setAttribute("aria-label", playing ? "Pause exploded assembly animation" : "Play exploded assembly animation");
+    };
+    var stopPlayer = function () {
+      player.classList.remove("has-video");
+      button.hidden = true;
+    };
+    button.addEventListener("click", function () {
+      if (video.paused) {
+        player.classList.add("has-video");
+        var attempt = video.play();
+        if (attempt && attempt.catch) attempt.catch(stopPlayer);
+      } else {
+        video.pause();
+      }
+    });
+    video.addEventListener("play", syncPlayer);
+    video.addEventListener("pause", syncPlayer);
+    video.addEventListener("ended", syncPlayer);
+    video.addEventListener("error", stopPlayer);
+    syncPlayer();
+  });
 
   /* Copy-to-clipboard buttons */
   var copyButtons = document.querySelectorAll(".copy-button[data-copy]");
