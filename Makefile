@@ -17,8 +17,8 @@ check-site:
 	python3 scripts/check_site.py
 
 check: test
-	@if [ -d assets ] && [ -f firmware/manifest.json ] && [ -f vendor/esp-web-tools/dist/web/install-button.js ]; then \
-		python3 scripts/check_site.py; \
+	@if [ -d _site/assets ] && [ -f _site/firmware/manifest.json ] && [ -f _site/vendor/esp-web-tools/dist/web/install-button.js ]; then \
+		python3 scripts/check_site.py _site --config config/releases.json; \
 	else \
-		echo "Site checker skipped: generated assets/firmware/vendor artifacts are not present; run 'make site' (local) or 'make site-ci' (CI) first."; \
+		echo "Site checker skipped: generated _site artifacts are not present; run 'make site' (local) or 'make site-ci' (CI) first."; \
 	fi

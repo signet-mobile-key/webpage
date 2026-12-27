@@ -18,10 +18,10 @@ outputs are rebuilt or downloaded and are ignored by Git:
 
 | Ignored path | Generated from |
 |---|---|
-| `assets/` | Blender renders from the `case` release bundle or `../esp32_case/renders/web` |
-| `firmware/` | Merged firmware image + ESP Web Tools manifest from the `firmware` release or `../esp32_firmware/dist` |
-| `vendor/esp-web-tools/` | Pinned `esp-web-tools` npm tarball (`dist/`, `LICENSE`, `package.json`) |
-| `_site/` | Staging output used by CI / GitHub Pages |
+| `_site/` | Staged site output used for local preview, CI and GitHub Pages (contains rendered `index.html`, `assets/`, `firmware/`, `vendor/`) |
+| `assets/` | Optional local fallback copied from `../esp32_case/renders/web` or the `case` release bundle |
+| `firmware/` | Optional local fallback copied from `../esp32_firmware/dist` or the `firmware` release |
+| `vendor/esp-web-tools/` | Optional local fallback for the pinned `esp-web-tools` npm package (`dist/`, `LICENSE`, `package.json`) |
 | `.cache/` | Downloaded pinned dependency cache |
 
 `config/releases.json` is the source of truth for the pinned reproducible build
@@ -32,13 +32,13 @@ dependencies: firmware/case repository + release tag + asset names, and the
 
 ### Local mode (default)
 
-Local mode keeps the existing offline/sibling-repository workflow and writes
-generated directories into the repository root for `python3 -m http.server`
+Local mode keeps the offline/sibling-repository workflow and writes a clean,
+ignored `_site/` staging directory with rendered firmware values for local
 preview:
 
 ```bash
 make site                     # bash scripts/site_build.sh --mode local
-make check                    # unit tests + config validation + site check (when artifacts exist)
+make check                    # unit tests + config validation + site check (when _site artifacts exist)
 make test                     # unit tests + config validation only (no generated artifacts needed)
 make validate-config          # validate config/releases.json
 ```
@@ -48,10 +48,11 @@ Local mode defaults:
 - Firmware: runs `../esp32_firmware/scripts/fw_build.sh` and copies
   `manifest.json` and `signet_one-*.bin` from `../esp32_firmware/dist/`.
 - Case renders: copies the required WebP/WebM/MP4 files from
-  `../esp32_case/renders/web/`.
-- ESP Web Tools: reuses an installed pinned copy in `vendor/esp-web-tools/`; if
-  missing, downloads the pinned npm tarball into `.cache/`, verifies its
-  SHA-256, and installs `dist/`, `LICENSE` and `package.json`.
+  `../esp32_case/renders/web/` into `_site/assets/`.
+- ESP Web Tools: reuses an installed pinned copy in `vendor/esp-web-tools/`;
+  if missing, downloads the pinned npm tarball into `.cache/`, verifies its
+  SHA-256, and installs `dist/`, `LICENSE` and `package.json` into
+  `_site/vendor/esp-web-tools/`.
 
 Local overrides:
 
@@ -65,12 +66,13 @@ Local overrides:
 | `SIGNET_SYNC_CASE_ASSETS=0` | Keep existing generated `assets/` without syncing |
 | `SIGNET_ESP_WEB_TOOLS_DIR` | Extracted/local `esp-web-tools` package directory (contains `dist/`) |
 | `SIGNET_OFFLINE=1` | Fail instead of downloading if the pinned tarball is not cached |
-| `SIGNET_OUTPUT_DIR` | Alternate output/staging directory (CI requires a separate dir) |
+| `SIGNET_OUTPUT_DIR` | Alternate staging output directory (must be a separate directory, not the repo root) |
 
 Legacy `MIRA_*` aliases remain accepted for the corresponding firmware/case
-variables. `make check` validates the assembled site when `assets/`,
-`firmware/` and `vendor/esp-web-tools/dist` are present and otherwise prints a
-clear skip message; run `make site` first for a full site check.
+variables. `make check` validates the assembled site when `_site/assets/`,
+`_site/firmware/manifest.json` and `_site/vendor/esp-web-tools/dist/` are
+present and otherwise prints a clear skip message; run `make site` first for a
+full site check.
 
 ### CI mode (pinned release artifacts)
 
@@ -92,16 +94,27 @@ request headers.
 
 Expected pinned release assets (see `config/releases.json`):
 
-- `signet-mobile-key/firmware` release `v0.1.0`: `manifest.json` and
-  `signet_one-0.1.0.bin`.
-- `signet-mobile-key/case` release `v0.1.0`: `signet-one-case-web.tar.gz` (web
-  render files under `renders/web/` or at the archive root) and
-  `web-manifest.json` (validated as JSON during the build).
+- `signet-mobile-key/firmware` release `v0.1.0` from the firmware
+  `.github/workflows/release.yml` workflow: `manifest.json` and
+  `signet_one-0.1.0.bin` (`signet_one-<version>.bin`).
+- `signet-mobile-key/case` release `v0.1.0`:
+  - `signet-one-case-web.tar.gz` containing exactly these 15 render paths at
+    the archive root:
+    `hero.webp`, `part_front_shell.webp`, `part_back_cover_interior.webp`,
+    `closeup_display.webp`, `closeup_usb.webp`, `closeup_battery.webp`,
+    `part_esp32.webp`, `part_screws.webp`, `rear_34.webp`,
+    `loops/turntable.webm`, `loops/turntable.mp4`,
+    `loops/turntable_poster.webp`, `loops/exploded.webm`,
+    `loops/exploded.mp4`, `loops/exploded_poster.webp`.
+  - `web-manifest.json` listing all 15 paths in `files[].path` and naming
+    `signet-one-case-web.tar.gz` in `archive.file`; the build rejects missing
+    paths, archive layout/name mismatches and invalid JSON.
 - `esp-web-tools` `10.5.2` npm tarball, verified against the pinned SHA-256.
 
-If another task chooses different release tags, asset filenames or bundle
-layout, update `config/releases.json` (and the component release workflow) to
-match before enabling the Pages workflow.
+The checked-in configuration, site checker and tests enforce these exact asset
+names and layouts. If a future release changes tags, filenames or bundle
+contents, update `config/releases.json` and the contract tests together with
+the component release workflows before enabling the Pages workflow.
 
 ### Local preview
 
@@ -111,7 +124,7 @@ The flasher uses Web Serial, which browsers only expose on HTTPS or
 
 ```bash
 make site
-python3 -m http.server 8765 --bind 127.0.0.1
+python3 -m http.server 8765 --directory _site --bind 127.0.0.1
 # open http://localhost:8765/
 ```
 
@@ -123,7 +136,7 @@ merged image.
 
 | File | Purpose |
 |---|---|
-| `index.html` | Single-page guide: hardware build, wiring, firmware, SSH-agent bridge install, flash, status |
+| `index.html` | Source template for the single-page guide (firmware version/binary placeholders are rendered from `config/releases.json`) |
 | `styles.css` | Self-contained Graphite Blueprint styling with responsive/reduced-motion support |
 | `app.js` | Mobile navigation, active-section nav state, scroll reveal, simulated round-display glyphs and command copy helper |
 | `scripts/check_site.py` | Validator for HTML links, local assets, firmware manifest, ESP Web Tools module graph and shipped text |
@@ -199,8 +212,10 @@ media and the vendored `vendor/esp-web-tools` tree), perform these remote steps:
 2. In the `webpage` GitHub repository, add the Actions secret
    `SIGNET_RELEASE_TOKEN` containing a fine-grained token with read-only
    contents access to the `firmware` and `case` private repositories.
-3. Publish matching `v0.1.0` releases in `firmware` and `case` (or update
-   `config/releases.json` to the chosen tags/asset names).
+3. Publish matching `v0.1.0` releases in `firmware` (`manifest.json` +
+   `signet_one-0.1.0.bin` from its release workflow) and `case`
+   (`signet-one-case-web.tar.gz` + `web-manifest.json`), or update
+   `config/releases.json` and contract tests to the chosen tags/asset names.
 4. In repository Settings → Pages, set the source to **GitHub Actions**.
 5. Push to `main` or manually run the **Build and deploy GitHub Pages**
    workflow.

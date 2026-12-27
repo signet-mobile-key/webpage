@@ -606,7 +606,7 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
 
         <div class="flash-panel">
           <div>
-            <h3>Signet One firmware <span class="version-pill">v0.1.0</span></h3>
+            <h3>Signet One firmware <span class="version-pill">v{{FIRMWARE_VERSION}}</span></h3>
             <p>Builds for ESP32-S3 with 4 MB flash. The merged image includes bootloader, partition table and application. Installing erases the device and replaces its configuration.</p>
             <esp-web-install-button manifest="firmware/manifest.json">
               <button slot="activate" class="button button-primary" type="button">Connect and flash</button>
@@ -617,8 +617,8 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
           </div>
           <div class="fallback">
             <h3>Manual fallback</h3>
-            <p>If the browser button is unavailable, download <code>firmware/signet_one-0.1.0.bin</code> from this site or build it locally, then flash at offset <code>0x0</code>:</p>
-            <pre><code id="esptool-cmd">python -m esptool --chip esp32s3 -b 460800 write_flash 0x0 signet_one-0.1.0.bin</code></pre>
+            <p>If the browser button is unavailable, download <code>firmware/{{FIRMWARE_BINARY}}</code> from this site or build it locally, then flash at offset <code>0x0</code>:</p>
+            <pre><code id="esptool-cmd">python -m esptool --chip esp32s3 -b 460800 write_flash 0x0 {{FIRMWARE_BINARY}}</code></pre>
             <button class="button button-ghost copy-button" type="button" data-copy="esptool-cmd">Copy command</button>
             <p class="fine">The device restarts into setup mode if no configuration is stored: join the <code>SIGNET-ONE-XXXX</code> hotspot and open <code>http://192.168.4.1</code>.</p>
           </div>

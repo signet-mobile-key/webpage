@@ -9,6 +9,8 @@ import re
 import sys
 from html.parser import HTMLParser
 
+import site_artifacts
+
 REQUIRED_PHRASES = [
     "signet one",
     "your key, on the move",
@@ -36,8 +38,7 @@ REQUIRED_PHRASES = [
 REQUIRED_IDS = ["build", "wiring", "firmware", "agent", "flash", "status"]
 REQUIRED_SCRIPT = "vendor/esp-web-tools/dist/web/install-button.js"
 EXPECTED_MANIFEST_NAME = "Signet One"
-EXPECTED_VERSION = "0.1.0"
-EXPECTED_BINARY = f"signet_one-{EXPECTED_VERSION}.bin"
+DEFAULT_CONFIG = pathlib.Path(__file__).resolve().parent.parent / "config" / "releases.json"
 
 
 class PageParser(HTMLParser):
@@ -90,11 +91,43 @@ def _local_path(site_dir: pathlib.Path, ref: str) -> pathlib.Path | None:
     return candidate
 
 
-def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None) -> list[str]:
+def _load_release_config(site_dir: pathlib.Path, repo_root: pathlib.Path | None,
+                         releases_config: pathlib.Path | None) -> tuple[dict | None, str | None]:
+    candidates: list[pathlib.Path] = []
+    if releases_config is not None:
+        candidates.append(releases_config)
+    elif repo_root is not None:
+        candidates.append(repo_root / "config" / "releases.json")
+        candidates.append(site_dir / "config" / "releases.json")
+    else:
+        candidates.append(site_dir / "config" / "releases.json")
+        candidates.append(DEFAULT_CONFIG)
+    config_path = next((path for path in candidates if path.is_file()), None)
+    if config_path is None:
+        return None, f"missing release config (looked in: {', '.join(str(p) for p in candidates)})"
+    try:
+        return site_artifacts.load_config(config_path), None
+    except site_artifacts.ArtifactError as exc:
+        return None, f"invalid release config {config_path}: {exc}"
+
+
+def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None,
+               releases_config: pathlib.Path | None = None) -> list[str]:
     errors: list[str] = []
     index = site_dir / "index.html"
     if not index.is_file():
         return [f"missing {index}"]
+
+    config, config_error = _load_release_config(site_dir, repo_root, releases_config)
+    if config_error:
+        errors.append(config_error)
+    expected_version = ""
+    expected_binary = ""
+    expected_case_bundle = ""
+    if config is not None:
+        expected_version = str(config["site"]["firmware_version"])
+        expected_binary = str(config["firmware"]["assets"]["binary"])
+        expected_case_bundle = str(config["case"]["assets"]["web_bundle"])
 
     html_text = index.read_text(encoding="utf-8")
     lower = html_text.lower()
@@ -143,6 +176,28 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None) ->
 
     if not (site_dir / REQUIRED_SCRIPT).is_file():
         errors.append(f"missing vendored ESP Web Tools module: {REQUIRED_SCRIPT}")
+
+    for dest_name in sorted(set(site_artifacts.RENDER_MAP.values())):
+        rel = f"assets/{dest_name}"
+        if not (site_dir / rel).is_file():
+            errors.append(f"missing required render asset: {rel}")
+
+    web_manifest_path = site_dir / "web-manifest.json"
+    if web_manifest_path.is_file():
+        try:
+            site_artifacts.validate_case_web_manifest(
+                json.loads(web_manifest_path.read_text(encoding="utf-8")),
+                expected_archive=expected_case_bundle or None,
+            )
+        except json.JSONDecodeError as exc:
+            errors.append(f"web-manifest.json is not valid JSON: {exc}")
+        except site_artifacts.ArtifactError as exc:
+            errors.append(str(exc))
+
+    if expected_version and f"v{expected_version}" not in html_text:
+        errors.append(f"page does not show firmware version 'v{expected_version}'")
+    if expected_binary and expected_binary not in html_text:
+        errors.append(f"page does not show firmware binary {expected_binary!r}")
 
     # CSS must not reference external assets.
     for css in sorted(site_dir.rglob("*.css")):
@@ -201,10 +256,10 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None) ->
             version = str(manifest.get("version", ""))
             if not version:
                 errors.append("manifest version is missing")
-            elif version != EXPECTED_VERSION:
-                errors.append(f"manifest version must be {EXPECTED_VERSION}")
-            if version and version not in html_text:
-                errors.append(f"page does not show firmware version {version!r}")
+            elif expected_version and version != expected_version:
+                errors.append(f"manifest version must be {expected_version}")
+            if version and f"v{version}" not in html_text:
+                errors.append(f"page does not show firmware version 'v{version}'")
             builds = manifest.get("builds")
             if not isinstance(builds, list) or not builds:
                 errors.append("manifest has no builds")
@@ -230,8 +285,8 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None) ->
                         if not isinstance(rel, str) or not rel:
                             errors.append("manifest part path is missing")
                             continue
-                        if rel != EXPECTED_BINARY:
-                            errors.append(f"manifest part path must be {EXPECTED_BINARY}")
+                        if expected_binary and rel != expected_binary:
+                            errors.append(f"manifest part path must be {expected_binary}")
                         bin_path = (manifest_path.parent / rel).resolve()
                         try:
                             bin_path.relative_to(site_dir.resolve())
@@ -258,10 +313,12 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None) ->
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("site_dir", nargs="?", default=".", type=pathlib.Path)
+    parser.add_argument("site_dir", nargs="?", default="_site", type=pathlib.Path)
+    parser.add_argument("--config", type=pathlib.Path,
+                        help="path to pinned config/releases.json (defaults to repo config)")
     args = parser.parse_args(argv)
     site_dir = args.site_dir.resolve()
-    errors = check_site(site_dir)
+    errors = check_site(site_dir, releases_config=args.config)
     if errors:
         print("Site check FAILED:")
         for err in errors:

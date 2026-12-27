@@ -43,6 +43,58 @@ class ArtifactError(RuntimeError):
     """Raised when a pinned artifact cannot be validated or fetched."""
 
 
+class _HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow only HTTPS redirects and drop Authorization when the host changes."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        parsed = urllib.parse.urlsplit(target)
+        if parsed.scheme.lower() != "https":
+            raise ArtifactError(f"refusing non-HTTPS redirect to {target}")
+        new_request = super().redirect_request(req, fp, code, msg, headers, target)
+        if new_request is None:
+            return None
+        old = urllib.parse.urlsplit(req.full_url)
+        old_origin = ((old.hostname or "").lower(), old.port or 443)
+        new_origin = ((parsed.hostname or "").lower(), parsed.port or 443)
+        if old_origin != new_origin:
+            _remove_header_case_insensitive(new_request, "Authorization")
+        return new_request
+
+
+def _remove_header_case_insensitive(request: urllib.request.Request, name: str) -> None:
+    lowered = name.lower()
+    for header_map in (request.headers, request.unredirected_hdrs):
+        for key in list(header_map):
+            if key.lower() == lowered:
+                del header_map[key]
+
+
+_HTTPS_OPENER = urllib.request.build_opener(_HttpsOnlyRedirectHandler())
+
+
+def _open_url(request: urllib.request.Request, timeout: float):
+    return _HTTPS_OPENER.open(request, timeout=timeout)
+
+
+def _get_json(url: str, headers: dict[str, str], timeout: float = 60) -> object:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme.lower() != "https":
+        raise ArtifactError(f"refusing non-HTTPS URL: {url}")
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **headers})
+    try:
+        with _open_url(request, timeout) as response:
+            return json.load(response)
+    except ArtifactError:
+        raise
+    except urllib.error.HTTPError as exc:
+        raise ArtifactError(f"request failed with HTTP {exc.code} for {url}") from None
+    except urllib.error.URLError as exc:
+        raise ArtifactError(f"request failed for {url}: {exc.reason}") from None
+    except json.JSONDecodeError as exc:
+        raise ArtifactError(f"invalid JSON response from {url}: {exc}") from None
+
+
 def load_config(path: pathlib.Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -59,18 +111,37 @@ def validate_config(data: object) -> None:
     if data.get("schema") != 1:
         errors.append("schema must be 1")
 
+    firmware_version = ""
+    site = data.get("site")
+    if not isinstance(site, dict):
+        errors.append("site section is missing")
+    else:
+        firmware_version = _require_str(site, "firmware_version", "site", errors)
+
     firmware = data.get("firmware")
     if not isinstance(firmware, dict):
         errors.append("firmware section is missing")
     else:
         _require_str(firmware, "repository", "firmware", errors)
-        _require_str(firmware, "release", "firmware", errors)
+        release = _require_str(firmware, "release", "firmware", errors)
+        if firmware_version and release and release != f"v{firmware_version}":
+            errors.append(
+                f"firmware.release must be 'v{firmware_version}' for firmware_version {firmware_version!r}"
+            )
         assets = firmware.get("assets")
         if not isinstance(assets, dict):
             errors.append("firmware.assets must be an object")
         else:
-            _require_str(assets, "manifest", "firmware.assets", errors)
-            _require_str(assets, "binary", "firmware.assets", errors)
+            manifest = _require_str(assets, "manifest", "firmware.assets", errors)
+            if manifest and manifest != "manifest.json":
+                errors.append("firmware.assets.manifest must be 'manifest.json'")
+            binary = _require_str(assets, "binary", "firmware.assets", errors)
+            if firmware_version and binary:
+                expected_binary = f"signet_one-{firmware_version}.bin"
+                if binary != expected_binary:
+                    errors.append(
+                        f"firmware.assets.binary must be {expected_binary!r} for firmware_version {firmware_version!r}"
+                    )
 
     case = data.get("case")
     if not isinstance(case, dict):
@@ -82,8 +153,12 @@ def validate_config(data: object) -> None:
         if not isinstance(assets, dict):
             errors.append("case.assets must be an object")
         else:
-            _require_str(assets, "web_bundle", "case.assets", errors)
-            _require_str(assets, "web_manifest", "case.assets", errors)
+            web_bundle = _require_str(assets, "web_bundle", "case.assets", errors)
+            if web_bundle and web_bundle != "signet-one-case-web.tar.gz":
+                errors.append("case.assets.web_bundle must be 'signet-one-case-web.tar.gz'")
+            web_manifest = _require_str(assets, "web_manifest", "case.assets", errors)
+            if web_manifest and web_manifest != "web-manifest.json":
+                errors.append("case.assets.web_manifest must be 'web-manifest.json'")
 
     ewt = data.get("esp_web_tools")
     if not isinstance(ewt, dict):
@@ -124,13 +199,16 @@ def verify_sha256(path: pathlib.Path, expected: str) -> None:
 
 
 def _download(url: str, dest: pathlib.Path, headers: dict[str, str] | None = None) -> None:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme.lower() != "https":
+        raise ArtifactError(f"refusing non-HTTPS download URL: {url}")
     request_headers = {"User-Agent": USER_AGENT}
     if headers:
         request_headers.update(headers)
     request = urllib.request.Request(url, headers=request_headers)
     dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with urllib.request.urlopen(request, timeout=120) as response, dest.open("wb") as out:
+        with _open_url(request, 120) as response, dest.open("wb") as out:
             total = 0
             while True:
                 chunk = response.read(1024 * 1024)
@@ -156,18 +234,36 @@ def _normalise_member(name: str) -> str:
     return "/".join(parts)
 
 
-def _find_bundle_member(members: dict[str, tarfile.TarInfo], source: str) -> tarfile.TarInfo | None:
-    exact = [source, f"web/{source}", f"renders/web/{source}", f"renders/{source}"]
-    for candidate in exact:
-        for name, member in members.items():
-            if name == candidate or name.endswith("/" + candidate):
-                return member
-    basename = pathlib.PurePosixPath(source).name
-    matches = [member for name, member in members.items()
-               if pathlib.PurePosixPath(name).name == basename]
-    if len(matches) == 1:
-        return matches[0]
-    return None
+def validate_case_web_manifest(data: object, expected_archive: str | None = None) -> None:
+    if not isinstance(data, dict):
+        raise ArtifactError("case web-manifest.json root must be an object")
+    files = data.get("files")
+    if not isinstance(files, list) or not files:
+        raise ArtifactError("case web-manifest.json must contain a non-empty files list")
+
+    listed: set[str] = set()
+    for entry in files:
+        if isinstance(entry, dict):
+            path = entry.get("path")
+        else:
+            path = entry
+        if not isinstance(path, str) or not path.strip():
+            raise ArtifactError("case web-manifest.json file entry is missing a path")
+        listed.add(_normalise_member(path))
+
+    missing = [source for source in RENDER_MAP if source not in listed]
+    if missing:
+        raise ArtifactError(
+            "case web-manifest.json missing required render paths: " + ", ".join(missing)
+        )
+
+    if expected_archive is not None:
+        archive = data.get("archive")
+        archive_file = archive.get("file") if isinstance(archive, dict) else None
+        if archive_file != expected_archive:
+            raise ArtifactError(
+                f"case web-manifest.json archive.file must be {expected_archive!r}, got {archive_file!r}"
+            )
 
 
 def install_case_bundle(bundle: pathlib.Path, assets_dir: pathlib.Path) -> None:
@@ -178,25 +274,32 @@ def install_case_bundle(bundle: pathlib.Path, assets_dir: pathlib.Path) -> None:
         raise ArtifactError(f"could not open case web bundle {bundle}: {exc}") from None
     with archive:
         members: dict[str, tarfile.TarInfo] = {}
+        duplicates: set[str] = set()
         for member in archive.getmembers():
-            if member.isfile():
-                members[_normalise_member(member.name)] = member
-        missing: list[str] = []
-        for source, dest_name in RENDER_MAP.items():
-            member = _find_bundle_member(members, source)
-            if member is None:
-                missing.append(source)
+            if not member.isfile():
                 continue
+            name = _normalise_member(member.name)
+            if name in members:
+                duplicates.add(name)
+            members[name] = member
+        if duplicates:
+            raise ArtifactError(
+                "case web bundle has duplicate paths: " + ", ".join(sorted(duplicates))
+            )
+        missing = [source for source in RENDER_MAP if source not in members]
+        if missing:
+            raise ArtifactError(
+                "case web bundle missing required renders at archive root: " + ", ".join(missing)
+            )
+        for source, dest_name in RENDER_MAP.items():
+            member = members[source]
             extracted = archive.extractfile(member)
             if extracted is None:
-                missing.append(source)
-                continue
+                raise ArtifactError(f"could not read case web bundle member: {source}")
             dest = assets_dir / dest_name
             dest.parent.mkdir(parents=True, exist_ok=True)
             with extracted, dest.open("wb") as out:
                 shutil.copyfileobj(extracted, out)
-        if missing:
-            raise ArtifactError("case web bundle missing required renders: " + ", ".join(missing))
 
 
 def install_case_renders(renders_dir: pathlib.Path, assets_dir: pathlib.Path) -> None:
@@ -361,19 +464,14 @@ def fetch_release_asset(repository: str, release: str, asset_name: str, dest: pa
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": USER_AGENT,
     }
-    request = urllib.request.Request(release_url, headers=api_headers)
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            release_data = json.load(response)
-    except urllib.error.HTTPError as exc:
+        release_data = _get_json(release_url, api_headers)
+    except ArtifactError as exc:
         raise ArtifactError(
-            f"could not read release {repository}@{release} (HTTP {exc.code}); "
+            f"could not read release {repository}@{release}: {exc}; "
             "check the pinned config, release existence and token access"
         ) from None
-    except urllib.error.URLError as exc:
-        raise ArtifactError(f"could not reach GitHub release API for {repository}@{release}: {exc.reason}") from None
     assets = release_data.get("assets") if isinstance(release_data, dict) else None
     if not isinstance(assets, list):
         raise ArtifactError(f"release {repository}@{release} has no asset list")
@@ -392,7 +490,7 @@ def fetch_release_asset(repository: str, release: str, asset_name: str, dest: pa
         "Accept": "application/octet-stream",
         "X-GitHub-Api-Version": "2022-11-28",
     })
-    if dest.stat().st_size == 0:
+    if not dest.is_file() or dest.stat().st_size == 0:
         raise ArtifactError(f"downloaded release asset is empty: {asset_name}")
 
 
@@ -438,11 +536,31 @@ def fetch_case(config: dict, out_dir: pathlib.Path, token_env: str = "SIGNET_REL
         fetch_release_asset(case["repository"], case["release"], assets["web_bundle"], bundle, token)
         fetch_release_asset(case["repository"], case["release"], assets["web_manifest"], manifest, token)
         try:
-            json.loads(manifest.read_text(encoding="utf-8"))
+            manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             raise ArtifactError(f"downloaded case web manifest is not valid JSON: {exc}") from None
+        validate_case_web_manifest(manifest_data, expected_archive=assets["web_bundle"])
         install_case_bundle(bundle, out_dir / "assets")
         shutil.copy2(manifest, out_dir / "web-manifest.json")
+
+
+def render_index(config: dict, source: pathlib.Path, dest: pathlib.Path) -> None:
+    try:
+        template = source.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ArtifactError(f"could not read index template {source}: {exc}") from None
+    replacements = {
+        "{{FIRMWARE_VERSION}}": str(config["site"]["firmware_version"]),
+        "{{FIRMWARE_BINARY}}": str(config["firmware"]["assets"]["binary"]),
+    }
+    for placeholder, value in replacements.items():
+        if placeholder not in template:
+            raise ArtifactError(f"index template {source} is missing placeholder {placeholder}")
+        template = template.replace(placeholder, value)
+    if "{{FIRMWARE_" in template:
+        raise ArtifactError(f"index template {source} still contains an unknown firmware placeholder")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(template, encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -467,6 +585,11 @@ def main(argv: list[str] | None = None) -> int:
     local_case = sub.add_parser("install-case-renders", help="copy local case renders into site assets")
     local_case.add_argument("renders_dir", type=pathlib.Path)
     local_case.add_argument("assets_dir", type=pathlib.Path)
+
+    render = sub.add_parser("render-index", help="render index template with pinned firmware values")
+    render.add_argument("config", type=pathlib.Path)
+    render.add_argument("source", type=pathlib.Path)
+    render.add_argument("dest", type=pathlib.Path)
 
     fetch_fw = sub.add_parser("fetch-firmware", help="download pinned firmware release assets")
     fetch_fw.add_argument("config", type=pathlib.Path)
@@ -494,6 +617,9 @@ def main(argv: list[str] | None = None) -> int:
             install_esp_web_tools(config, args.vendor_dir, cache_dir=args.cache_dir,
                                   tarball=args.tarball, local_dir=args.local_dir, offline=args.offline)
             print(f"Installed esp-web-tools {config['esp_web_tools']['version']}: {args.vendor_dir}")
+        elif args.command == "render-index":
+            render_index(config, args.source, args.dest)
+            print(f"Rendered index from {args.source} to {args.dest}")
         elif args.command == "fetch-firmware":
             fetch_firmware(config, args.dest_dir, token_env=args.token_env)
             print(f"Fetched firmware {config['firmware']['release']}: {args.dest_dir}")
