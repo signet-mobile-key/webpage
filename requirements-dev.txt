@@ -1,0 +1,2 @@
+# The site scripts and tests use only the Python standard library today.
+# Pin any future build/check Python dependencies here so Dependabot can update them.

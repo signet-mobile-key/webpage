@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "site": {
+    "firmware_version": "0.1.0"
+  },
+  "firmware": {
+    "repository": "signet-mobile-key/firmware",
+    "release": "v0.1.0",
+    "assets": {
+      "manifest": "manifest.json",
+      "binary": "signet_one-0.1.0.bin"
+    }
+  },
+  "case": {
+    "repository": "signet-mobile-key/case",
+    "release": "v0.1.0",
+    "assets": {
+      "web_bundle": "signet-one-case-web.tar.gz",
+      "web_manifest": "web-manifest.json"
+    }
+  },
+  "esp_web_tools": {
+    "version": "10.5.2",
+    "url": "https://registry.npmjs.org/esp-web-tools/-/esp-web-tools-10.5.2.tgz",
+    "sha256": "35681b4f1910a95f51a592ad9701f059ff60d2902ad94df9e1ad7ee59ab6b7ca"
+  }
+}

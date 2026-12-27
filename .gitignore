@@ -1,5 +1,16 @@
-# Generated firmware artifacts copied from the firmware repo during site builds
+# Generated firmware artifacts copied/downloaded during site builds
 /firmware/
+
+# Generated Blender/WebP/video media synced from the case repository
+/assets/
+
+# Downloaded pinned esp-web-tools bundle
+/vendor/
+
+# Staging output for CI/Pages builds and pinned dependency cache
+/_site/
+/dist/
+/.cache/
 
 # Python caches
 __pycache__/

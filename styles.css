@@ -464,35 +464,6 @@ td.bad { color: var(--danger); font-weight: 600; }
 }
 .check-list strong { color: var(--ink); font-weight: 600; }
 
-.line-figure + h4 { margin-top: 1.9rem; }
-.fit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
-.fit-card {
-  margin: 0; background: var(--surface); border: 1px solid var(--line-strong);
-  border-radius: 6px; padding: 0.75rem 0.75rem 0.9rem;
-  box-shadow: 4px 4px 0 rgba(16, 25, 31, 0.035);
-}
-.fit-art {
-  display: block; width: 100%; height: auto; color: var(--ink);
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 16px 16px;
-  border: 1px solid var(--line); border-radius: 4px;
-}
-.fit-art .ln { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.fit-art .ln-fill { fill: var(--surface); stroke: currentColor; stroke-width: 1.7; }
-.fit-art .ln-fill-soft { fill: var(--surface-2); stroke: currentColor; stroke-width: 1.5; }
-.fit-art .ln-fill-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.7; }
-.fit-art .ln-soft { opacity: 0.4; }
-.fit-art .ln-accent { stroke: var(--accent); }
-.fit-art .fill-accent { fill: var(--accent); stroke: none; }
-.fit-art .fill-ink { fill: var(--ink); stroke: none; }
-.fit-art .sv-label { font-family: var(--font-display); font-size: 13px; font-weight: 600; fill: var(--ink); }
-.fit-art .sv-sub { font-family: var(--font-display); font-size: 9.5px; font-weight: 500; fill: var(--muted); }
-.fit-card figcaption { margin-top: 0.65rem; color: var(--muted); font-size: 0.79rem; line-height: 1.5; }
-.fit-card figcaption strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 0.2rem; font-size: 0.84rem; }
-
 .steps {
   list-style: none; counter-reset: step; padding: 0; margin: 1.2rem 0 0;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem;
@@ -555,14 +526,6 @@ td.bad { color: var(--danger); font-weight: 600; }
 .line-art .sv-num { fill: var(--accent); font-family: var(--mono); font-size: 9.5px; font-weight: 600; }
 .line-art .sv-note { fill: var(--accent); font-size: 10.5px; font-weight: 600; }
 .line-art .sv-accent { fill: var(--accent); }
-.line-art.assembly-art .ln { stroke-width: 2; }
-.line-art.assembly-art .ln-fill { stroke-width: 2.4; }
-.line-art.assembly-art .ln-fill-soft { stroke-width: 2; }
-.line-art.assembly-art .ln-soft { opacity: 0.38; }
-.line-art.assembly-art .sv-title { font-size: 17px; }
-.line-art.assembly-art .sv-label { font-size: 13px; }
-.line-art.assembly-art .sv-sub { font-size: 11px; letter-spacing: 0.02em; }
-.line-art.assembly-art .sv-num { font-size: 11.5px; }
 .line-art .flow-pulse {
   fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round;
   stroke-dasharray: 6 94; opacity: 0.8;
@@ -597,13 +560,6 @@ td.bad { color: var(--danger); font-weight: 600; }
 .layer-5 { --delay: 0.52s; }
 .layer-6 { --delay: 0.64s; }
 .sv-labels { --delay: 0.5s; }
-.js .fit-card.is-visible .fit-art [pathLength="1"] {
-  animation: line-draw 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) both;
-}
-.fit-card:nth-child(2) .fit-art { --delay: 0.1s; }
-.fit-card:nth-child(3) .fit-art { --delay: 0.2s; }
-.fit-card:nth-child(4) .fit-art { --delay: 0.3s; }
-
 .fine { font-size: 0.82rem; color: var(--muted); }
 .fine.center { text-align: center; max-width: 80ch; margin: 1.6rem auto 0; }
 
@@ -670,7 +626,6 @@ pre code { background: none; border: 0; padding: 0; color: #e7eff3; font-size: 0
   .hero-grid, .flash-panel { grid-template-columns: minmax(0, 1fr); }
   .hero-stage { max-width: 520px; margin-inline: auto; }
   .hero-orbit { inset: -9%; }
-  .fit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .render-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -687,12 +642,11 @@ pre code { background: none; border: 0; padding: 0; color: #e7eff3; font-size: 0
   .site-nav a { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
   .site-nav a::after { display: none; }
   .site-nav a:last-child { border-bottom: 0; }
-  .feature-grid, .split, .steps, .card-grid, .fit-grid, .render-gallery { grid-template-columns: minmax(0, 1fr); }
+  .feature-grid, .split, .steps, .card-grid, .render-gallery { grid-template-columns: minmax(0, 1fr); }
   .motion-plate { grid-template-columns: minmax(0, 1fr); }
   .split > *, .panel, .fallback, .card, .flash-panel > * { min-width: 0; }
   .motion-plate figcaption { padding: 0 0.35rem 0.4rem; }
   .card-wide { grid-column: auto; }
-  .line-scroll .assembly-art { min-width: 1000px; }
   .site-header .header-inner { position: relative; }
   .hero { padding-top: 2.8rem; }
   .hero-facts { gap: 1rem 1.6rem; }
@@ -718,7 +672,7 @@ pre code { background: none; border: 0; padding: 0; color: #e7eff3; font-size: 0
   .hero-dots span, .section-glyph::before, .glyph-canvas, .glyph-media, .line-art .flow-pulse, .orbit-spin { animation: none !important; }
   .hero-dots span { opacity: 0.32; }
   .js .reveal { opacity: 1; transform: none; }
-  .line-art [pathLength="1"], .fit-art [pathLength="1"] { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
+  .line-art [pathLength="1"] { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
   .hero-media .hero-loop, .hero-media .media-toggle, .motion-media .motion-video, .motion-media .motion-toggle { display: none !important; }
   .hero-media .hero-still, .motion-media .motion-poster { display: block !important; }
 }
@@ -726,9 +680,9 @@ pre code { background: none; border: 0; padding: 0; color: #e7eff3; font-size: 0
 @media print {
   .site-header { position: static; }
   .js .reveal { opacity: 1; transform: none; }
-  .line-art [pathLength="1"], .fit-art [pathLength="1"] { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
+  .line-art [pathLength="1"] { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
   .hero-dots, .hero-orbit, .nav-toggle { display: none; }
   body, .section-alt { background: #fff; }
-  .panel, .card, .line-figure, .flash-panel, .image-card, .render-card, .motion-plate, .steps li, .fit-card { box-shadow: none; }
+  .panel, .card, .line-figure, .flash-panel, .image-card, .render-card, .motion-plate, .steps li { box-shadow: none; }
   .media-toggle { display: none !important; }
 }
