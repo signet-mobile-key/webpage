@@ -35,7 +35,6 @@ jobs:
       - name: Build site from pinned release artifacts
         env:
           SIGNET_BUILD_MODE: ci
-          SIGNET_RELEASE_TOKEN: ${{ secrets.SIGNET_RELEASE_TOKEN }}
         run: bash scripts/site_build.sh --mode ci
 
       - name: Configure Pages

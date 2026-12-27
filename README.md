@@ -76,21 +76,19 @@ full site check.
 
 ### CI mode (pinned release artifacts)
 
-CI mode downloads pinned release artifacts from the private component
+CI mode downloads pinned release artifacts from the public component
 repositories and assembles a clean `_site/` staging directory; it does not need
-component source toolchains:
+component source toolchains or GitHub tokens:
 
 ```bash
-SIGNET_RELEASE_TOKEN=... bash scripts/site_build.sh --mode ci
+bash scripts/site_build.sh --mode ci
 # or, with SIGNET_BUILD_MODE=ci in the environment:
 make site-ci
 ```
 
-CI mode requires the project-owner-managed secret `SIGNET_RELEASE_TOKEN`: a
-fine-grained token with read-only **Contents** access to
-`signet-mobile-key/firmware` and `signet-mobile-key/case`. Never commit or
-print the token. The script reads it only from the environment and never logs
-request headers.
+Release assets are downloaded directly from the public GitHub release URLs
+(`https://github.com/<owner>/<repo>/releases/download/<tag>/<asset>`), so no
+GitHub API token or repository secret is required.
 
 Expected pinned release assets (see `config/releases.json`):
 
@@ -190,8 +188,8 @@ package directory. To update, change the pinned version, URL and SHA-256 in
 
 1. Checks out the repository and sets up Python.
 2. Validates `config/releases.json` and runs the Python unit tests.
-3. Builds `_site/` in CI mode using `SIGNET_RELEASE_TOKEN` from repository
-   secrets (no secret values are committed or printed).
+3. Builds `_site/` in CI mode by downloading the pinned assets from the public
+   `firmware` and `case` GitHub releases.
 4. Configures and uploads the Pages artifact, then deploys with the official
    `actions/configure-pages`, `actions/upload-pages-artifact` and
    `actions/deploy-pages` actions.
@@ -209,9 +207,8 @@ media and the vendored `vendor/esp-web-tools` tree), perform these remote steps:
    `backup/pre-restructure-main`. Review the rewritten branch, then promote it
    to `main` and push (force-push is expected because generated artifacts were
    removed from history).
-2. In the `webpage` GitHub repository, add the Actions secret
-   `SIGNET_RELEASE_TOKEN` containing a fine-grained token with read-only
-   contents access to the `firmware` and `case` private repositories.
+2. Ensure `firmware` and `case` are public GitHub repositories with public
+   releases; no Actions token secret is needed.
 3. Publish matching `v0.1.0` releases in `firmware` (`manifest.json` +
    `signet_one-0.1.0.bin` from its release workflow) and `case`
    (`signet-one-case-web.tar.gz` + `web-manifest.json`), or update

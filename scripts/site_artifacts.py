@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
 import pathlib
 import re
 import shutil
@@ -75,24 +74,6 @@ _HTTPS_OPENER = urllib.request.build_opener(_HttpsOnlyRedirectHandler())
 
 def _open_url(request: urllib.request.Request, timeout: float):
     return _HTTPS_OPENER.open(request, timeout=timeout)
-
-
-def _get_json(url: str, headers: dict[str, str], timeout: float = 60) -> object:
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme.lower() != "https":
-        raise ArtifactError(f"refusing non-HTTPS URL: {url}")
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **headers})
-    try:
-        with _open_url(request, timeout) as response:
-            return json.load(response)
-    except ArtifactError:
-        raise
-    except urllib.error.HTTPError as exc:
-        raise ArtifactError(f"request failed with HTTP {exc.code} for {url}") from None
-    except urllib.error.URLError as exc:
-        raise ArtifactError(f"request failed for {url}: {exc.reason}") from None
-    except json.JSONDecodeError as exc:
-        raise ArtifactError(f"invalid JSON response from {url}: {exc}") from None
 
 
 def load_config(path: pathlib.Path) -> dict:
@@ -442,67 +423,34 @@ def install_esp_web_tools(config: dict, vendor_dir: pathlib.Path, cache_dir: pat
             temp.cleanup()
 
 
-def _require_token(token_env: str) -> str:
-    token = os.environ.get(token_env, "").strip()
-    if not token:
-        raise ArtifactError(
-            f"{token_env} is not set; CI mode needs a read-only token with contents access "
-            "to the firmware and case repositories"
-        )
-    return token
-
-
-def fetch_release_asset(repository: str, release: str, asset_name: str, dest: pathlib.Path,
-                        token: str, api_base: str = "https://api.github.com") -> None:
-    if not token:
-        raise ArtifactError("release download requires a token")
-    release_url = (
-        f"{api_base}/repos/{repository}/releases/tags/"
-        + urllib.parse.quote(release, safe="")
+def _release_download_url(repository: str, release: str, asset_name: str) -> str:
+    parts = repository.split("/")
+    if len(parts) != 2 or not all(part.strip() for part in parts):
+        raise ArtifactError(f"invalid GitHub repository: {repository!r}")
+    owner, repo = (urllib.parse.quote(part, safe="") for part in parts)
+    return (
+        f"https://github.com/{owner}/{repo}/releases/download/"
+        f"{urllib.parse.quote(release, safe='')}/"
+        f"{urllib.parse.quote(asset_name, safe='')}"
     )
-    api_headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    try:
-        release_data = _get_json(release_url, api_headers)
-    except ArtifactError as exc:
-        raise ArtifactError(
-            f"could not read release {repository}@{release}: {exc}; "
-            "check the pinned config, release existence and token access"
-        ) from None
-    assets = release_data.get("assets") if isinstance(release_data, dict) else None
-    if not isinstance(assets, list):
-        raise ArtifactError(f"release {repository}@{release} has no asset list")
-    by_name = {asset.get("name"): asset for asset in assets if isinstance(asset, dict)}
-    if asset_name not in by_name:
-        available = ", ".join(sorted(str(name) for name in by_name if name)) or "(none)"
-        raise ArtifactError(
-            f"release {repository}@{release} has no asset {asset_name!r}; available: {available}"
-        )
-    asset = by_name[asset_name]
-    download_url = asset.get("url") or asset.get("browser_download_url")
-    if not isinstance(download_url, str) or not download_url.startswith("https://"):
-        raise ArtifactError(f"release asset {asset_name!r} has no https download URL")
-    _download(download_url, dest, headers={
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/octet-stream",
-        "X-GitHub-Api-Version": "2022-11-28",
-    })
+
+
+def fetch_release_asset(repository: str, release: str, asset_name: str,
+                        dest: pathlib.Path) -> None:
+    url = _release_download_url(repository, release, asset_name)
+    _download(url, dest)
     if not dest.is_file() or dest.stat().st_size == 0:
         raise ArtifactError(f"downloaded release asset is empty: {asset_name}")
 
 
-def fetch_firmware(config: dict, dest_dir: pathlib.Path, token_env: str = "SIGNET_RELEASE_TOKEN") -> None:
-    token = _require_token(token_env)
+def fetch_firmware(config: dict, dest_dir: pathlib.Path) -> None:
     firmware = config["firmware"]
     assets = firmware["assets"]
     dest_dir.mkdir(parents=True, exist_ok=True)
     manifest_dest = dest_dir / "manifest.json"
     binary_dest = dest_dir / assets["binary"]
-    fetch_release_asset(firmware["repository"], firmware["release"], assets["manifest"], manifest_dest, token)
-    fetch_release_asset(firmware["repository"], firmware["release"], assets["binary"], binary_dest, token)
+    fetch_release_asset(firmware["repository"], firmware["release"], assets["manifest"], manifest_dest)
+    fetch_release_asset(firmware["repository"], firmware["release"], assets["binary"], binary_dest)
     try:
         manifest = json.loads(manifest_dest.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
@@ -525,16 +473,15 @@ def fetch_firmware(config: dict, dest_dir: pathlib.Path, token_env: str = "SIGNE
         )
 
 
-def fetch_case(config: dict, out_dir: pathlib.Path, token_env: str = "SIGNET_RELEASE_TOKEN") -> None:
-    token = _require_token(token_env)
+def fetch_case(config: dict, out_dir: pathlib.Path) -> None:
     case = config["case"]
     assets = case["assets"]
     with tempfile.TemporaryDirectory(prefix="signet-case-") as tmp:
         tmp_dir = pathlib.Path(tmp)
         bundle = tmp_dir / assets["web_bundle"]
         manifest = tmp_dir / assets["web_manifest"]
-        fetch_release_asset(case["repository"], case["release"], assets["web_bundle"], bundle, token)
-        fetch_release_asset(case["repository"], case["release"], assets["web_manifest"], manifest, token)
+        fetch_release_asset(case["repository"], case["release"], assets["web_bundle"], bundle)
+        fetch_release_asset(case["repository"], case["release"], assets["web_manifest"], manifest)
         try:
             manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
@@ -594,12 +541,10 @@ def main(argv: list[str] | None = None) -> int:
     fetch_fw = sub.add_parser("fetch-firmware", help="download pinned firmware release assets")
     fetch_fw.add_argument("config", type=pathlib.Path)
     fetch_fw.add_argument("dest_dir", type=pathlib.Path)
-    fetch_fw.add_argument("--token-env", default="SIGNET_RELEASE_TOKEN")
 
     fetch_cs = sub.add_parser("fetch-case", help="download pinned case release assets")
     fetch_cs.add_argument("config", type=pathlib.Path)
     fetch_cs.add_argument("out_dir", type=pathlib.Path)
-    fetch_cs.add_argument("--token-env", default="SIGNET_RELEASE_TOKEN")
 
     args = parser.parse_args(argv)
     try:
@@ -621,10 +566,10 @@ def main(argv: list[str] | None = None) -> int:
             render_index(config, args.source, args.dest)
             print(f"Rendered index from {args.source} to {args.dest}")
         elif args.command == "fetch-firmware":
-            fetch_firmware(config, args.dest_dir, token_env=args.token_env)
+            fetch_firmware(config, args.dest_dir)
             print(f"Fetched firmware {config['firmware']['release']}: {args.dest_dir}")
         elif args.command == "fetch-case":
-            fetch_case(config, args.out_dir, token_env=args.token_env)
+            fetch_case(config, args.out_dir)
             print(f"Fetched case {config['case']['release']}: {args.out_dir}")
         else:  # pragma: no cover - argparse enforces choices
             parser.error(f"unknown command: {args.command}")

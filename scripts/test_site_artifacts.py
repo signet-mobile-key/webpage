@@ -268,109 +268,52 @@ class FetchReleaseAssetTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def test_requires_token(self) -> None:
-        with self.assertRaises(site_artifacts.ArtifactError) as ctx:
-            site_artifacts.fetch_release_asset(
-                "signet-mobile-key/firmware", "v0.1.0", "manifest.json", self.dest, "")
-        self.assertIn("requires a token", str(ctx.exception))
-
-    def test_success_uses_expected_api_and_download_headers(self) -> None:
-        release_data = {"assets": [{
-            "name": "signet_one-0.1.0.bin",
-            "url": "https://api.github.com/repos/signet-mobile-key/firmware/assets/42",
-        }]}
-
+    def test_downloads_direct_public_release_url(self) -> None:
         def fake_download(url: str, dest: pathlib.Path, headers: dict[str, str] | None = None) -> None:
             dest.write_bytes(b"firmware-bytes")
 
-        with mock.patch.object(site_artifacts, "_get_json", return_value=release_data) as get_json, \
-             mock.patch.object(site_artifacts, "_download", side_effect=fake_download) as download:
+        with mock.patch.object(site_artifacts, "_download", side_effect=fake_download) as download:
             site_artifacts.fetch_release_asset(
                 "signet-mobile-key/firmware", "v0.1.0",
-                "signet_one-0.1.0.bin", self.dest, "secret-token")
+                "signet_one-0.1.0.bin", self.dest)
 
         self.assertEqual(self.dest.read_bytes(), b"firmware-bytes")
         self.assertEqual(
-            get_json.call_args.args[0],
-            "https://api.github.com/repos/signet-mobile-key/firmware/releases/tags/v0.1.0",
+            download.call_args.args[0],
+            "https://github.com/signet-mobile-key/firmware/releases/download/v0.1.0/signet_one-0.1.0.bin",
         )
-        api_headers = get_json.call_args.args[1]
-        self.assertEqual(api_headers["Authorization"], "Bearer secret-token")
-        self.assertEqual(api_headers["Accept"], "application/vnd.github+json")
+        self.assertEqual(download.call_args.kwargs, {})
+
+    def test_quotes_release_and_asset_path_segments(self) -> None:
+        def fake_download(url: str, dest: pathlib.Path, headers: dict[str, str] | None = None) -> None:
+            dest.write_bytes(b"bytes")
+
+        with mock.patch.object(site_artifacts, "_download", side_effect=fake_download) as download:
+            site_artifacts.fetch_release_asset(
+                "signet-mobile-key/firmware", "v0.1.0/rc1",
+                "asset name.json", self.dest)
+
         self.assertEqual(
             download.call_args.args[0],
-            "https://api.github.com/repos/signet-mobile-key/firmware/assets/42",
+            "https://github.com/signet-mobile-key/firmware/releases/download/v0.1.0%2Frc1/asset%20name.json",
         )
-        download_headers = download.call_args.kwargs["headers"]
-        self.assertEqual(download_headers["Authorization"], "Bearer secret-token")
-        self.assertEqual(download_headers["Accept"], "application/octet-stream")
 
-    def test_api_error_is_wrapped(self) -> None:
-        with mock.patch.object(site_artifacts, "_get_json",
-                               side_effect=site_artifacts.ArtifactError("request failed with HTTP 404")):
-            with self.assertRaises(site_artifacts.ArtifactError) as ctx:
-                site_artifacts.fetch_release_asset(
-                    "signet-mobile-key/firmware", "v0.1.0", "manifest.json",
-                    self.dest, "secret-token")
-        message = str(ctx.exception)
-        self.assertIn("could not read release signet-mobile-key/firmware@v0.1.0", message)
-        self.assertIn("HTTP 404", message)
-        self.assertNotIn("secret-token", message)
-
-    def test_missing_asset_lists_available_names(self) -> None:
-        release_data = {"assets": [{"name": "manifest.json"}]}
-        with mock.patch.object(site_artifacts, "_get_json", return_value=release_data):
-            with self.assertRaises(site_artifacts.ArtifactError) as ctx:
-                site_artifacts.fetch_release_asset(
-                    "signet-mobile-key/firmware", "v0.1.0", "signet_one-0.1.0.bin",
-                    self.dest, "secret-token")
-        message = str(ctx.exception)
-        self.assertIn("has no asset 'signet_one-0.1.0.bin'", message)
-        self.assertIn("available: manifest.json", message)
-        self.assertNotIn("secret-token", message)
-
-    def test_release_without_asset_list_is_rejected(self) -> None:
-        with mock.patch.object(site_artifacts, "_get_json", return_value={"tag_name": "v0.1.0"}):
-            with self.assertRaises(site_artifacts.ArtifactError) as ctx:
-                site_artifacts.fetch_release_asset(
-                    "signet-mobile-key/case", "v0.1.0", "web-manifest.json",
-                    self.dest, "secret-token")
-        self.assertIn("has no asset list", str(ctx.exception))
-
-    def test_non_https_download_url_is_rejected(self) -> None:
-        release_data = {"assets": [{
-            "name": "manifest.json",
-            "url": "http://api.github.com/repos/signet-mobile-key/firmware/assets/1",
-        }]}
-        with mock.patch.object(site_artifacts, "_get_json", return_value=release_data):
-            with self.assertRaises(site_artifacts.ArtifactError) as ctx:
-                site_artifacts.fetch_release_asset(
-                    "signet-mobile-key/firmware", "v0.1.0", "manifest.json",
-                    self.dest, "secret-token")
-        self.assertIn("no https download URL", str(ctx.exception))
-
-    def test_non_https_api_base_is_rejected(self) -> None:
-        with self.assertRaises(site_artifacts.ArtifactError) as ctx:
-            site_artifacts.fetch_release_asset(
-                "signet-mobile-key/firmware", "v0.1.0", "manifest.json",
-                self.dest, "secret-token", api_base="http://api.github.com")
-        self.assertIn("refusing non-HTTPS URL", str(ctx.exception))
+    def test_rejects_invalid_repository(self) -> None:
+        for repository in ("not-a-repo", "/repo", "owner/", "owner/repo/extra"):
+            with self.subTest(repository=repository):
+                with self.assertRaises(site_artifacts.ArtifactError) as ctx:
+                    site_artifacts.fetch_release_asset(
+                        repository, "v0.1.0", "manifest.json", self.dest)
+                self.assertIn("invalid GitHub repository", str(ctx.exception))
 
     def test_empty_download_is_rejected(self) -> None:
-        release_data = {"assets": [{
-            "name": "manifest.json",
-            "url": "https://api.github.com/repos/signet-mobile-key/firmware/assets/1",
-        }]}
-
         def fake_download(url: str, dest: pathlib.Path, headers: dict[str, str] | None = None) -> None:
             dest.write_bytes(b"")
 
-        with mock.patch.object(site_artifacts, "_get_json", return_value=release_data), \
-             mock.patch.object(site_artifacts, "_download", side_effect=fake_download) as download:
+        with mock.patch.object(site_artifacts, "_download", side_effect=fake_download) as download:
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_release_asset(
-                    "signet-mobile-key/firmware", "v0.1.0", "manifest.json",
-                    self.dest, "secret-token")
+                    "signet-mobile-key/firmware", "v0.1.0", "manifest.json", self.dest)
         self.assertIn("downloaded release asset is empty", str(ctx.exception))
         self.assertEqual(download.call_count, 1)
 
@@ -399,8 +342,8 @@ class MockedReleaseFetchTests(unittest.TestCase):
         calls: list[tuple[str, str, str]] = []
         manifest = self._firmware_manifest()
 
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             calls.append((repo, release, asset_name))
             if asset_name == "manifest.json":
                 dest.write_text(json.dumps(manifest), encoding="utf-8")
@@ -410,8 +353,7 @@ class MockedReleaseFetchTests(unittest.TestCase):
                 self.fail(f"unexpected asset {asset_name}")
 
         out = self.root / "firmware"
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             site_artifacts.fetch_firmware(self.config, out)
 
         self.assertEqual(calls, [
@@ -421,24 +363,17 @@ class MockedReleaseFetchTests(unittest.TestCase):
         self.assertTrue((out / "manifest.json").is_file())
         self.assertEqual((out / "signet_one-0.1.0.bin").read_bytes(), b"firmware")
 
-    def test_fetch_firmware_requires_token(self) -> None:
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": ""}):
-            with self.assertRaises(site_artifacts.ArtifactError) as ctx:
-                site_artifacts.fetch_firmware(self.config, self.root / "firmware")
-        self.assertIn("SIGNET_RELEASE_TOKEN is not set", str(ctx.exception))
-
     def test_fetch_firmware_rejects_wrong_manifest_version(self) -> None:
         manifest = self._firmware_manifest(version="9.9.9")
 
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             if asset_name.endswith(".json"):
                 dest.write_text(json.dumps(manifest), encoding="utf-8")
             else:
                 dest.write_bytes(b"firmware")
 
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_firmware(self.config, self.root / "firmware")
         self.assertIn("does not match pinned '0.1.0'", str(ctx.exception))
@@ -446,30 +381,28 @@ class MockedReleaseFetchTests(unittest.TestCase):
     def test_fetch_firmware_rejects_manifest_without_pinned_binary(self) -> None:
         manifest = self._firmware_manifest(binary="other.bin")
 
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             if asset_name.endswith(".json"):
                 dest.write_text(json.dumps(manifest), encoding="utf-8")
             else:
                 dest.write_bytes(b"firmware")
 
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_firmware(self.config, self.root / "firmware")
         self.assertIn("does not reference pinned binary 'signet_one-0.1.0.bin'",
                       str(ctx.exception))
 
     def test_fetch_firmware_rejects_invalid_manifest_json(self) -> None:
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             if asset_name.endswith(".json"):
                 dest.write_text("{not-json", encoding="utf-8")
             else:
                 dest.write_bytes(b"firmware")
 
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_firmware(self.config, self.root / "firmware")
         self.assertIn("not valid JSON", str(ctx.exception))
@@ -477,8 +410,8 @@ class MockedReleaseFetchTests(unittest.TestCase):
     def test_fetch_case_success_uses_pinned_assets_and_manifest_contract(self) -> None:
         calls: list[tuple[str, str, str]] = []
 
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             calls.append((repo, release, asset_name))
             if asset_name == "signet-one-case-web.tar.gz":
                 make_tarball(dest, {source: ("payload:" + source).encode("utf-8")
@@ -489,8 +422,7 @@ class MockedReleaseFetchTests(unittest.TestCase):
                 self.fail(f"unexpected asset {asset_name}")
 
         out = self.root / "site"
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             site_artifacts.fetch_case(self.config, out)
 
         self.assertEqual(calls, [
@@ -502,25 +434,18 @@ class MockedReleaseFetchTests(unittest.TestCase):
                              ("payload:" + source).encode("utf-8"))
         self.assertTrue((out / "web-manifest.json").is_file())
 
-    def test_fetch_case_requires_token(self) -> None:
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": ""}):
-            with self.assertRaises(site_artifacts.ArtifactError) as ctx:
-                site_artifacts.fetch_case(self.config, self.root / "site")
-        self.assertIn("SIGNET_RELEASE_TOKEN is not set", str(ctx.exception))
-
     def test_fetch_case_rejects_manifest_missing_required_path(self) -> None:
         manifest = case_manifest(paths=EXPECTED_RENDERS[:-1])
 
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             if asset_name.endswith(".tar.gz"):
                 make_tarball(dest, {source: b"x" for source in EXPECTED_RENDERS})
             else:
                 dest.write_text(json.dumps(manifest), encoding="utf-8")
 
         out = self.root / "site"
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_case(self.config, out)
         self.assertIn("missing required render paths: loops/exploded_poster.webp",
@@ -530,44 +455,41 @@ class MockedReleaseFetchTests(unittest.TestCase):
     def test_fetch_case_rejects_manifest_archive_name_mismatch(self) -> None:
         manifest = case_manifest(archive_name="wrong-case-web.tar.gz")
 
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             if asset_name.endswith(".tar.gz"):
                 make_tarball(dest, {source: b"x" for source in EXPECTED_RENDERS})
             else:
                 dest.write_text(json.dumps(manifest), encoding="utf-8")
 
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_case(self.config, self.root / "site")
         self.assertIn("archive.file must be 'signet-one-case-web.tar.gz'", str(ctx.exception))
 
     def test_fetch_case_rejects_bundle_layout_mismatch(self) -> None:
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             if asset_name.endswith(".tar.gz"):
                 make_tarball(dest, {f"renders/web/{source}": b"x"
                                     for source in EXPECTED_RENDERS})
             else:
                 dest.write_text(json.dumps(case_manifest()), encoding="utf-8")
 
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_case(self.config, self.root / "site")
         self.assertIn("missing required renders at archive root", str(ctx.exception))
 
     def test_fetch_case_rejects_invalid_manifest_json(self) -> None:
-        def fake_fetch(repo: str, release: str, asset_name: str, dest: pathlib.Path,
-                       token: str, api_base: str = "https://api.github.com") -> None:
+        def fake_fetch(repo: str, release: str, asset_name: str,
+                       dest: pathlib.Path) -> None:
             if asset_name.endswith(".tar.gz"):
                 make_tarball(dest, {source: b"x" for source in EXPECTED_RENDERS})
             else:
                 dest.write_text("not json", encoding="utf-8")
 
-        with mock.patch.dict(os.environ, {"SIGNET_RELEASE_TOKEN": "test-token"}), \
-             mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
+        with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_case(self.config, self.root / "site")
         self.assertIn("not valid JSON", str(ctx.exception))

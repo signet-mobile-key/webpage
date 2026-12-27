@@ -25,7 +25,7 @@ while [ "$#" -gt 0 ]; do
     -h|--help)
       echo "Usage: $0 [--mode local|ci] [--local|--ci]"
       echo "Local mode uses sibling repositories or local artifact overrides."
-      echo "CI mode downloads pinned release artifacts and requires SIGNET_RELEASE_TOKEN."
+      echo "CI mode downloads pinned release artifacts from public GitHub releases."
       exit 0
       ;;
     *)
@@ -42,11 +42,6 @@ case "$MODE" in
     exit 2
     ;;
 esac
-
-if [ "$MODE" = "ci" ] && [ -z "${SIGNET_RELEASE_TOKEN:-}" ]; then
-  echo "ERROR: SIGNET_RELEASE_TOKEN is required in CI mode (read-only contents access to firmware and case repositories)" >&2
-  exit 1
-fi
 
 OUT="${SIGNET_OUTPUT_DIR:-$ROOT/_site}"
 mkdir -p "$OUT"
