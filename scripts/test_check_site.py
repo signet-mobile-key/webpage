@@ -27,7 +27,7 @@ def make_config(version: str = VERSION, binary: str | None = None) -> dict:
         },
         "case": {
             "repository": "signet-mobile-key/case",
-            "release": "v0.1.0",
+            "release": "v0.1.2",
             "assets": {
                 "web_bundle": "signet-one-case-web.tar.gz",
                 "web_manifest": "web-manifest.json",

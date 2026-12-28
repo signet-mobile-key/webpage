@@ -95,7 +95,7 @@ Expected pinned release assets (see `config/releases.json`):
 - `signet-mobile-key/firmware` release `v0.1.0` from the firmware
   `.github/workflows/release.yml` workflow: `manifest.json` and
   `signet_one-0.1.0.bin` (`signet_one-<version>.bin`).
-- `signet-mobile-key/case` release `v0.1.0`:
+- `signet-mobile-key/case` release `v0.1.2`:
   - `signet-one-case-web.tar.gz` containing exactly these 15 render paths at
     the archive root:
     `hero.webp`, `part_front_shell.webp`, `part_back_cover_interior.webp`,
@@ -209,10 +209,11 @@ media and the vendored `vendor/esp-web-tools` tree), perform these remote steps:
    removed from history).
 2. Ensure `firmware` and `case` are public GitHub repositories with public
    releases; no Actions token secret is needed.
-3. Publish matching `v0.1.0` releases in `firmware` (`manifest.json` +
-   `signet_one-0.1.0.bin` from its release workflow) and `case`
-   (`signet-one-case-web.tar.gz` + `web-manifest.json`), or update
-   `config/releases.json` and contract tests to the chosen tags/asset names.
+3. Publish matching releases in `firmware` (currently `v0.1.0`:
+   `manifest.json` + `signet_one-0.1.0.bin` from its release workflow) and
+   `case` (currently `v0.1.2`: `signet-one-case-web.tar.gz` +
+   `web-manifest.json`), or update `config/releases.json` and contract tests
+   to the chosen tags/asset names.
 4. In repository Settings → Pages, set the source to **GitHub Actions**.
 5. Push to `main` or manually run the **Build and deploy GitHub Pages**
    workflow.

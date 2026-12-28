@@ -13,7 +13,7 @@
   },
   "case": {
     "repository": "signet-mobile-key/case",
-    "release": "v0.1.0",
+    "release": "v0.1.2",
     "assets": {
       "web_bundle": "signet-one-case-web.tar.gz",
       "web_manifest": "web-manifest.json"

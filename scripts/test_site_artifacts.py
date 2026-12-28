@@ -79,7 +79,7 @@ class ConfigTests(unittest.TestCase):
         })
         self.assertEqual(config["case"], {
             "repository": "signet-mobile-key/case",
-            "release": "v0.1.0",
+            "release": "v0.1.2",
             "assets": {
                 "web_bundle": "signet-one-case-web.tar.gz",
                 "web_manifest": "web-manifest.json",
@@ -426,8 +426,8 @@ class MockedReleaseFetchTests(unittest.TestCase):
             site_artifacts.fetch_case(self.config, out)
 
         self.assertEqual(calls, [
-            ("signet-mobile-key/case", "v0.1.0", "signet-one-case-web.tar.gz"),
-            ("signet-mobile-key/case", "v0.1.0", "web-manifest.json"),
+            ("signet-mobile-key/case", "v0.1.2", "signet-one-case-web.tar.gz"),
+            ("signet-mobile-key/case", "v0.1.2", "web-manifest.json"),
         ])
         for source, dest_name in site_artifacts.RENDER_MAP.items():
             self.assertEqual((out / "assets" / dest_name).read_bytes(),

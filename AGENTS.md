@@ -53,7 +53,7 @@ CI mode downloads directly from public GitHub release URLs and needs **no token
 or repository secret**:
 
 - firmware `v0.1.0`: `manifest.json` and `signet_one-0.1.0.bin`
-- case `v0.1.0`: `signet-one-case-web.tar.gz` and `web-manifest.json`
+- case `v0.1.2`: `signet-one-case-web.tar.gz` and `web-manifest.json`
 - case archive root contains exactly the 15 paths in `RENDER_MAP`.
 - `esp-web-tools` 10.5.2 npm tarball is pinned by URL and SHA-256 in
   `config/releases.json`.
