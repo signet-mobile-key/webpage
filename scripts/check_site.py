@@ -38,6 +38,7 @@ REQUIRED_PHRASES = [
 REQUIRED_IDS = ["build", "wiring", "firmware", "agent", "flash", "status"]
 REQUIRED_SCRIPT = "vendor/esp-web-tools/dist/web/install-button.js"
 EXPECTED_MANIFEST_NAME = "Signet One"
+MAX_OTA_IMAGE_BYTES = 0x1F0000
 DEFAULT_CONFIG = pathlib.Path(__file__).resolve().parent.parent / "config" / "releases.json"
 
 
@@ -123,10 +124,12 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None,
         errors.append(config_error)
     expected_version = ""
     expected_binary = ""
+    expected_ota = ""
     expected_case_bundle = ""
     if config is not None:
         expected_version = str(config["site"]["firmware_version"])
         expected_binary = str(config["firmware"]["assets"]["binary"])
+        expected_ota = str(config["firmware"]["assets"]["ota"])
         expected_case_bundle = str(config["case"]["assets"]["web_bundle"])
 
     html_text = index.read_text(encoding="utf-8")
@@ -260,10 +263,30 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None,
                 errors.append(f"manifest version must be {expected_version}")
             if version and f"v{version}" not in html_text:
                 errors.append(f"page does not show firmware version 'v{version}'")
+            if expected_ota:
+                if manifest.get("ota") != expected_ota:
+                    errors.append(f"manifest ota must be {expected_ota}")
+                ota_path = (manifest_path.parent / expected_ota).resolve()
+                try:
+                    ota_path.relative_to(site_dir.resolve())
+                except ValueError:
+                    errors.append(f"OTA firmware path escapes site directory: {expected_ota}")
+                    ota_path = None
+                if ota_path is not None:
+                    if not ota_path.is_file():
+                        errors.append(f"missing OTA firmware image: {expected_ota}")
+                    elif ota_path.stat().st_size == 0:
+                        errors.append(f"OTA firmware image is empty: {expected_ota}")
+                    elif ota_path.stat().st_size > MAX_OTA_IMAGE_BYTES:
+                        errors.append(
+                            f"OTA firmware image {expected_ota} exceeds app slot maximum "
+                            f"{MAX_OTA_IMAGE_BYTES} bytes ({ota_path.stat().st_size} bytes)"
+                        )
             builds = manifest.get("builds")
             if not isinstance(builds, list) or not builds:
                 errors.append("manifest has no builds")
             else:
+                merged_path: pathlib.Path | None = None
                 for build in builds:
                     if not isinstance(build, dict):
                         errors.append("manifest build is not an object")
@@ -295,8 +318,16 @@ def check_site(site_dir: pathlib.Path, repo_root: pathlib.Path | None = None,
                             continue
                         if not bin_path.is_file():
                             errors.append(f"missing firmware binary: {rel}")
-                        elif bin_path.stat().st_size < 512 * 1024:
-                            errors.append(f"firmware binary looks too small: {rel} ({bin_path.stat().st_size} bytes)")
+                        else:
+                            merged_path = bin_path
+                            if bin_path.stat().st_size < 512 * 1024:
+                                errors.append(f"firmware binary looks too small: {rel} ({bin_path.stat().st_size} bytes)")
+                if expected_ota:
+                    ota_path = (manifest_path.parent / expected_ota).resolve()
+                    if (merged_path is not None and ota_path.is_file()
+                            and ota_path.stat().st_size == merged_path.stat().st_size
+                            and ota_path.read_bytes() == merged_path.read_bytes()):
+                        errors.append("OTA firmware image must be the app-only image, not the merged flash image")
         elif manifest is not None:
             errors.append("manifest root must be an object")
 

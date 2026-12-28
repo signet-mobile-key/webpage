@@ -15,7 +15,9 @@ or mismatched layouts before deployment.
 
 1. Confirm the owning repository published a public release with the exact
    tag and assets. Expected current contract:
-   - firmware: `manifest.json`, `signet_one-<version>.bin`
+   - firmware: `manifest.json` (with top-level `ota` naming the app-only
+     image), merged `signet_one-<version>.bin`, and app-only
+     `signet_one-<version>-ota.bin` within the `0x1F0000` app slot
    - case: `signet-one-case-web.tar.gz`, `web-manifest.json`
    - case archive: exact 15 paths at archive root matching
      `scripts/site_artifacts.py` `RENDER_MAP`

@@ -52,7 +52,9 @@ python3 -m http.server 8765 --directory _site --bind 127.0.0.1
 CI mode downloads directly from public GitHub release URLs and needs **no token
 or repository secret**:
 
-- firmware `v0.1.0`: `manifest.json` and `signet_one-0.1.0.bin`
+- firmware `v0.2.0`: `manifest.json` (whose top-level `ota` field names the
+  app-only image), merged `signet_one-0.2.0.bin`, and app-only
+  `signet_one-0.2.0-ota.bin`
 - case `v0.1.2`: `signet-one-case-web.tar.gz` and `web-manifest.json`
 - case archive root contains exactly the 15 paths in `RENDER_MAP`.
 - `esp-web-tools` 10.5.2 npm tarball is pinned by URL and SHA-256 in
@@ -63,6 +65,9 @@ or repository secret**:
 - Keep all shipped media local; no external CDN/font/image dependencies.
 - Preserve the content/checker contract: required IDs, phrases, manifest name,
   flasher script path, and rendered firmware version/binary values.
+- Preserve the firmware release contract: manifest `version` and `ota` fields,
+  merged image at offset `0` for browser flashing, and app-only OTA image at
+  most `0x1F0000` bytes. A merged image is never valid as the OTA asset.
 - Assembly section should stay concise text steps plus the exploded view;
   prefer plain wording (for example native Swift/macOS, not “first-class Mac”).
 - Report hardware limits honestly; do not claim physical printing/fit,

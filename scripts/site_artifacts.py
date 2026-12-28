@@ -123,6 +123,13 @@ def validate_config(data: object) -> None:
                     errors.append(
                         f"firmware.assets.binary must be {expected_binary!r} for firmware_version {firmware_version!r}"
                     )
+            ota = _require_str(assets, "ota", "firmware.assets", errors)
+            if firmware_version and ota:
+                expected_ota = f"signet_one-{firmware_version}-ota.bin"
+                if ota != expected_ota:
+                    errors.append(
+                        f"firmware.assets.ota must be {expected_ota!r} for firmware_version {firmware_version!r}"
+                    )
 
     case = data.get("case")
     if not isinstance(case, dict):
@@ -449,8 +456,10 @@ def fetch_firmware(config: dict, dest_dir: pathlib.Path) -> None:
     dest_dir.mkdir(parents=True, exist_ok=True)
     manifest_dest = dest_dir / "manifest.json"
     binary_dest = dest_dir / assets["binary"]
+    ota_dest = dest_dir / assets["ota"]
     fetch_release_asset(firmware["repository"], firmware["release"], assets["manifest"], manifest_dest)
     fetch_release_asset(firmware["repository"], firmware["release"], assets["binary"], binary_dest)
+    fetch_release_asset(firmware["repository"], firmware["release"], assets["ota"], ota_dest)
     try:
         manifest = json.loads(manifest_dest.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
@@ -461,6 +470,10 @@ def fetch_firmware(config: dict, dest_dir: pathlib.Path) -> None:
     if expected_version and str(manifest.get("version")) != expected_version:
         raise ArtifactError(
             f"firmware manifest version {manifest.get('version')!r} does not match pinned {expected_version!r}"
+        )
+    if manifest.get("ota") != assets["ota"]:
+        raise ArtifactError(
+            f"downloaded firmware manifest ota {manifest.get('ota')!r} does not match pinned OTA asset {assets['ota']!r}"
         )
     builds = manifest.get("builds")
     if not isinstance(builds, list) or not builds:

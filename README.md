@@ -46,7 +46,8 @@ make validate-config          # validate config/releases.json
 Local mode defaults:
 
 - Firmware: runs `../esp32_firmware/scripts/fw_build.sh` and copies
-  `manifest.json` and `signet_one-*.bin` from `../esp32_firmware/dist/`.
+  `manifest.json` and `signet_one-*.bin` (merged browser and app-only OTA
+  images) from `../esp32_firmware/dist/`.
 - Case renders: copies the required WebP/WebM/MP4 files from
   `../esp32_case/renders/web/` into `_site/assets/`.
 - ESP Web Tools: reuses an installed pinned copy in `vendor/esp-web-tools/`;
@@ -92,9 +93,13 @@ GitHub API token or repository secret is required.
 
 Expected pinned release assets (see `config/releases.json`):
 
-- `signet-mobile-key/firmware` release `v0.1.0` from the firmware
-  `.github/workflows/release.yml` workflow: `manifest.json` and
-  `signet_one-0.1.0.bin` (`signet_one-<version>.bin`).
+- `signet-mobile-key/firmware` release `v0.2.0` from the firmware
+  `.github/workflows/release.yml` workflow: `manifest.json` (its top-level
+  `ota` field names `signet_one-0.2.0-ota.bin`), merged browser image
+  `signet_one-0.2.0.bin` at offset `0`, and app-only OTA image
+  `signet_one-0.2.0-ota.bin` within the `0x1F0000` app slot. The browser
+  flasher uses the merged image; the OTA image is pinned and staged to verify
+  the full release contract used by device and companion OTA updates.
 - `signet-mobile-key/case` release `v0.1.2`:
   - `signet-one-case-web.tar.gz` containing exactly these 15 render paths at
     the archive root:
@@ -209,11 +214,11 @@ media and the vendored `vendor/esp-web-tools` tree), perform these remote steps:
    removed from history).
 2. Ensure `firmware` and `case` are public GitHub repositories with public
    releases; no Actions token secret is needed.
-3. Publish matching releases in `firmware` (currently `v0.1.0`:
-   `manifest.json` + `signet_one-0.1.0.bin` from its release workflow) and
-   `case` (currently `v0.1.2`: `signet-one-case-web.tar.gz` +
-   `web-manifest.json`), or update `config/releases.json` and contract tests
-   to the chosen tags/asset names.
+3. Publish matching releases in `firmware` (currently `v0.2.0`:
+   `manifest.json`, `signet_one-0.2.0.bin`, and `signet_one-0.2.0-ota.bin` from
+   its release workflow) and `case` (currently `v0.1.2`:
+   `signet-one-case-web.tar.gz` + `web-manifest.json`), or update
+   `config/releases.json` and contract tests to the chosen tags/asset names.
 4. In repository Settings → Pages, set the source to **GitHub Actions**.
 5. Push to `main` or manually run the **Build and deploy GitHub Pages**
    workflow.
