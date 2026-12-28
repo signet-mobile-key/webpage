@@ -13,7 +13,7 @@ import site_artifacts
 
 REQUIRED_PHRASES = [
     "signet one",
-    "your key, on the move",
+    "esp32-s3 hardware signer",
     "bill of materials",
     "printing",
     "assembly steps",

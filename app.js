@@ -383,7 +383,7 @@
 
   Array.prototype.forEach.call(document.querySelectorAll(".glyph-canvas[data-glyph]"), drawGlyph);
 
-  /* Product render loops: hero turntable and optional exploded view */
+  /* Enclosure render loops: hero turntable and optional exploded view */
   var heroLoop = document.querySelector("[data-hero-loop]");
   if (heroLoop && !reduceMotion) {
     var heroVideo = heroLoop.querySelector("video");

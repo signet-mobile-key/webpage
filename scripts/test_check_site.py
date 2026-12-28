@@ -83,7 +83,7 @@ def make_fixture(root: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
 <body>
 <nav><a href="#build">Build</a><a href="#wiring">Wiring</a><a href="#firmware">Firmware</a><a href="#agent">Agent</a><a href="#flash">Flash</a><a href="#status">Status</a></nav>
 <main>
-<section id="build"><h2>Hardware build</h2><img src="assets/hero.webp" alt="hero"><p>Signet One — your key, on the move. Bill of materials and printing and assembly steps.</p></section>
+<section id="build"><h2>Hardware build</h2><img src="assets/hero.webp" alt="hero"><p>Signet One — ESP32-S3 hardware signer. Bill of materials and printing and assembly steps.</p></section>
 <section id="wiring"><h2>Wiring</h2></section>
 <section id="firmware"><h2>Firmware</h2><p>First-time setup. Tailscale and Headscale dual-stack and IPv6-only. Never hold BOOT at power-up. NVS encryption, revocable key. Not tested on hardware.</p></section>
 <section id="agent"><h2>SSH agent</h2><p>The SSH-agent bridge is self-contained with no system VPN. SSH_AUTH_SOCK and askpass use verified TLS.</p></section>

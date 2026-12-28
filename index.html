@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edf1f3">
-  <meta name="description" content="Signet One — your key, on the move. A pocket-sized ESP32-S3 hardware signer with a round display, YubiKey SSH-agent bridge and browser firmware installer.">
-  <title>Signet One — your key, on the move</title>
+  <meta name="description" content="Signet One is an ESP32-S3 hardware signer with a round display, YubiKey SSH-agent bridge and browser firmware installer.">
+  <title>Signet One — ESP32-S3 hardware signer</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -49,8 +49,8 @@
             <span class="badge badge-warn">Not tested on hardware</span>
           </div>
           <p class="eyebrow">ESP32-S3 · round GC9A01 · 3D-printed shell</p>
-          <h1>Your key, on the move.</h1>
-          <p class="lede">Signet One is a pocket-sized hardware signer: a round display with animated glyph states in a 3D-printed enclosure. It opens its own captive setup portal, joins an optional Tailscale or Headscale tailnet, serves HTTPS on its MagicDNS name, and bridges a USB-C YubiKey to your laptop as a self-contained SSH-agent bridge. Print it, wire it, flash it in the browser, then sign from your laptop.</p>
+          <h1>ESP32-S3 hardware signer</h1>
+          <p class="lede">Signet One is a handheld ESP32-S3 hardware signer with a round display and animated glyph states in a 3D-printed enclosure. It opens its own captive setup portal, joins an optional Tailscale or Headscale tailnet, serves HTTPS on its MagicDNS name, and bridges a USB-C YubiKey to a laptop as a self-contained SSH-agent bridge. The enclosure is printed and assembled, the firmware is installed through the browser, and SSH-agent requests are signed on the device.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#flash">Flash firmware</a>
             <a class="button button-ghost" href="#agent">Install SSH agent</a>
@@ -247,7 +247,7 @@
           </span>
           <div class="section-head-copy">
             <p class="eyebrow">02 · Wiring</p>
-            <h2>Power and signal, without surprises</h2>
+            <h2>Power and signal wiring</h2>
             <p class="section-lede">All connections are point-to-point 26–28 AWG wire. The pinout below is a proposal and has <strong>not been verified on a physical board</strong> — read the silkscreen and pinout of your specific SuperMini and display before soldering.</p>
           </div>
         </div>
@@ -422,7 +422,7 @@
             <p><strong>Browser login option:</strong> instead of storing a pre-authentication key, choose browser login in the setup portal. Signet One fetches the server's login link and shows it in the captive portal while the setup access point stays open. For Headscale, open the link on an internet-connected device and approve the Auth ID with <code>headscale auth register AUTH_ID USER</code>, or complete OIDC if configured; the device reboots into normal mode once login succeeds. Pre-authentication keys remain supported and non-interactive.</p>
             <ul class="check-list">
               <li><strong>IPv6-only networks:</strong> control, DERP and STUN have multi-family DNS selection; WireGuard traffic works relayed through DERP over TCP/TLS. Use TLS-enabled control (port 443, certificate verification on).</li>
-              <li><strong>Direct IPv6 peer endpoints:</strong> not yet implemented. Direct UDP peer paths use IPv4; IPv6-only deployments stay on the DERP relay path. This is a known limitation, not hidden.</li>
+              <li><strong>Direct IPv6 peer endpoints:</strong> not yet implemented. Direct UDP peer paths use IPv4; IPv6-only deployments stay on the DERP relay path. This is a known limitation.</li>
               <li><strong>Headscale IPv6-only test:</strong> configure the server so it assigns IPv6 addresses (for example empty <code>prefixes.v4</code>); dual-stack Headscale keeps both prefixes.</li>
             </ul>
           </article>
@@ -431,7 +431,7 @@
             <p>With HTTPS enabled, Signet One requests an ACME DNS-01 certificate for its full MagicDNS name through the control plane's <code>/machine/set-dns</code> endpoint. Headscale needs <code>CertDomains</code> and a DNS challenge provider (Headscale 0.30+ certificate configuration), or Tailscale's <code>ts.net</code> flow. The default ACME directory is Let's Encrypt and the certificate is renewed automatically.</p>
             <ul class="check-list">
               <li><strong>Config UI:</strong> the normal settings page runs over HTTPS on port 443 only while the VPN is connected and a matching certificate is ready; the temporary local setup hotspot remains HTTP at <code>192.168.4.1</code>.</li>
-              <li><strong>Full hostname:</strong> the node's full Headscale/Tailscale FQDN is shown in <code>/api/status</code> and both the setup and HTTPS pages; it is not squeezed onto the round display.</li>
+              <li><strong>Full hostname:</strong> the node's full Headscale/Tailscale FQDN is shown in <code>/api/status</code> and both the setup and HTTPS pages; it is not shown on the round display.</li>
               <li><strong>Tailnet-only web UI:</strong> normal HTTPS requests can be rejected unless their source is a tailnet address (<code>100.64.0.0/10</code> or <code>fd7a:115c:a1e0::/48</code>).</li>
               <li><strong>Same-user packets:</strong> optional filtering drops inbound tailnet packets from a different numeric Headscale/Tailscale user; tagged or unknown identities are denied while it is enabled, and tailnet ACLs still apply.</li>
             </ul>
@@ -675,7 +675,7 @@ ssh -o IdentitiesOnly=yes user@host</code></pre>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p><strong>Signet One</strong> — your key, on the move. Pocket hardware signer, enclosure and firmware guide.</p>
+      <p><strong>Signet One</strong> — ESP32-S3 hardware signer, enclosure and firmware guide.</p>
       <p class="fine">Images are CAD previews, not photographs. Always verify pinouts and polarity before applying power.</p>
     </div>
   </footer>

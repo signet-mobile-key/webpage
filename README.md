@@ -1,7 +1,7 @@
 # Signet One site
 
 Static single-page hardware guide, firmware overview, SSH-agent bridge guide and
-browser flasher for **Signet One** — *Your key, on the move.* No framework, no
+browser flasher for **Signet One**, an ESP32-S3 hardware signer. No framework, no
 CDN and no external fonts or images: all shipped assets are local.
 
 This is the `esp32_site` (`webpage`) repository, with remote `origin` set to
@@ -155,7 +155,7 @@ merged image.
 
 ## Media slots
 
-Product media is generated from the `case` Blender renders and sized for the
+Enclosure media is generated from the `case` Blender renders and sized for the
 Graphite Blueprint layout:
 
 - **Hero** — `.hero-figure` is a fixed 1:1 slot. `assets/hero.webp` is the
