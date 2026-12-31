@@ -93,11 +93,11 @@ GitHub API token or repository secret is required.
 
 Expected pinned release assets (see `config/releases.json`):
 
-- `signet-mobile-key/firmware` release `v0.2.0` from the firmware
+- `signet-mobile-key/firmware` release `v0.3.2` from the firmware
   `.github/workflows/release.yml` workflow: `manifest.json` (its top-level
-  `ota` field names `signet_one-0.2.0-ota.bin`), merged browser image
-  `signet_one-0.2.0.bin` at offset `0`, and app-only OTA image
-  `signet_one-0.2.0-ota.bin` within the `0x1F0000` app slot. The browser
+  `ota` field names `signet_one-0.3.2-ota.bin`), merged browser image
+  `signet_one-0.3.2.bin` at offset `0`, and app-only OTA image
+  `signet_one-0.3.2-ota.bin` within the `0x1F0000` app slot. The browser
   flasher uses the merged image; the OTA image is pinned and staged to verify
   the full release contract used by device and companion OTA updates.
 - `signet-mobile-key/case` release `v0.1.2`:
@@ -214,8 +214,8 @@ media and the vendored `vendor/esp-web-tools` tree), perform these remote steps:
    removed from history).
 2. Ensure `firmware` and `case` are public GitHub repositories with public
    releases; no Actions token secret is needed.
-3. Publish matching releases in `firmware` (currently `v0.2.0`:
-   `manifest.json`, `signet_one-0.2.0.bin`, and `signet_one-0.2.0-ota.bin` from
+3. Publish matching releases in `firmware` (currently `v0.3.2`:
+   `manifest.json`, `signet_one-0.3.2.bin`, and `signet_one-0.3.2-ota.bin` from
    its release workflow) and `case` (currently `v0.1.2`:
    `signet-one-case-web.tar.gz` + `web-manifest.json`), or update
    `config/releases.json` and contract tests to the chosen tags/asset names.

@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "site": {
-    "firmware_version": "0.2.0"
+    "firmware_version": "0.3.2"
   },
   "firmware": {
     "repository": "signet-mobile-key/firmware",
-    "release": "v0.2.0",
+    "release": "v0.3.2",
     "assets": {
       "manifest": "manifest.json",
-      "binary": "signet_one-0.2.0.bin",
-      "ota": "signet_one-0.2.0-ota.bin"
+      "binary": "signet_one-0.3.2.bin",
+      "ota": "signet_one-0.3.2-ota.bin"
     }
   },
   "case": {

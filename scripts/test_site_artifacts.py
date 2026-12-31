@@ -71,14 +71,14 @@ class ConfigTests(unittest.TestCase):
                          "part-front-shell.webp")
         self.assertEqual(site_artifacts.RENDER_MAP["loops/exploded_poster.webp"],
                          "exploded-poster.webp")
-        self.assertEqual(config["site"]["firmware_version"], "0.2.0")
+        self.assertEqual(config["site"]["firmware_version"], "0.3.2")
         self.assertEqual(config["firmware"], {
             "repository": "signet-mobile-key/firmware",
-            "release": "v0.2.0",
+            "release": "v0.3.2",
             "assets": {
                 "manifest": "manifest.json",
-                "binary": "signet_one-0.2.0.bin",
-                "ota": "signet_one-0.2.0-ota.bin",
+                "binary": "signet_one-0.3.2.bin",
+                "ota": "signet_one-0.3.2-ota.bin",
             },
         })
         self.assertEqual(config["case"], {
@@ -237,7 +237,7 @@ class RedirectHardeningTests(unittest.TestCase):
     def setUp(self) -> None:
         self.handler = site_artifacts._HttpsOnlyRedirectHandler()
         self.request = urllib.request.Request(
-            "https://api.github.com/repos/signet-mobile-key/firmware/releases/tags/v0.2.0",
+            "https://api.github.com/repos/signet-mobile-key/firmware/releases/tags/v0.3.2",
             headers={"Authorization": "Bearer secret-token"},
         )
 
@@ -286,13 +286,13 @@ class FetchReleaseAssetTests(unittest.TestCase):
 
         with mock.patch.object(site_artifacts, "_download", side_effect=fake_download) as download:
             site_artifacts.fetch_release_asset(
-                "signet-mobile-key/firmware", "v0.2.0",
-                "signet_one-0.2.0.bin", self.dest)
+                "signet-mobile-key/firmware", "v0.3.2",
+                "signet_one-0.3.2.bin", self.dest)
 
         self.assertEqual(self.dest.read_bytes(), b"firmware-bytes")
         self.assertEqual(
             download.call_args.args[0],
-            "https://github.com/signet-mobile-key/firmware/releases/download/v0.2.0/signet_one-0.2.0.bin",
+            "https://github.com/signet-mobile-key/firmware/releases/download/v0.3.2/signet_one-0.3.2.bin",
         )
         self.assertEqual(download.call_args.kwargs, {})
 
@@ -302,12 +302,12 @@ class FetchReleaseAssetTests(unittest.TestCase):
 
         with mock.patch.object(site_artifacts, "_download", side_effect=fake_download) as download:
             site_artifacts.fetch_release_asset(
-                "signet-mobile-key/firmware", "v0.2.0/rc1",
+                "signet-mobile-key/firmware", "v0.3.2/rc1",
                 "asset name.json", self.dest)
 
         self.assertEqual(
             download.call_args.args[0],
-            "https://github.com/signet-mobile-key/firmware/releases/download/v0.2.0%2Frc1/asset%20name.json",
+            "https://github.com/signet-mobile-key/firmware/releases/download/v0.3.2%2Frc1/asset%20name.json",
         )
 
     def test_rejects_invalid_repository(self) -> None:
@@ -315,7 +315,7 @@ class FetchReleaseAssetTests(unittest.TestCase):
             with self.subTest(repository=repository):
                 with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                     site_artifacts.fetch_release_asset(
-                        repository, "v0.2.0", "manifest.json", self.dest)
+                        repository, "v0.3.2", "manifest.json", self.dest)
                 self.assertIn("invalid GitHub repository", str(ctx.exception))
 
     def test_empty_download_is_rejected(self) -> None:
@@ -325,7 +325,7 @@ class FetchReleaseAssetTests(unittest.TestCase):
         with mock.patch.object(site_artifacts, "_download", side_effect=fake_download) as download:
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_release_asset(
-                    "signet-mobile-key/firmware", "v0.2.0", "manifest.json", self.dest)
+                    "signet-mobile-key/firmware", "v0.3.2", "manifest.json", self.dest)
         self.assertIn("downloaded release asset is empty", str(ctx.exception))
         self.assertEqual(download.call_count, 1)
 
@@ -339,8 +339,8 @@ class MockedReleaseFetchTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def _firmware_manifest(self, version: str = "0.2.0",
-                           binary: str = "signet_one-0.2.0.bin",
+    def _firmware_manifest(self, version: str = "0.3.2",
+                           binary: str = "signet_one-0.3.2.bin",
                            ota: str | None = None) -> dict:
         return {
             "name": "Signet One",
@@ -361,9 +361,9 @@ class MockedReleaseFetchTests(unittest.TestCase):
             calls.append((repo, release, asset_name))
             if asset_name == "manifest.json":
                 dest.write_text(json.dumps(manifest), encoding="utf-8")
-            elif asset_name == "signet_one-0.2.0.bin":
+            elif asset_name == "signet_one-0.3.2.bin":
                 dest.write_bytes(b"firmware")
-            elif asset_name == "signet_one-0.2.0-ota.bin":
+            elif asset_name == "signet_one-0.3.2-ota.bin":
                 dest.write_bytes(b"firmware-ota")
             else:
                 self.fail(f"unexpected asset {asset_name}")
@@ -373,13 +373,13 @@ class MockedReleaseFetchTests(unittest.TestCase):
             site_artifacts.fetch_firmware(self.config, out)
 
         self.assertEqual(calls, [
-            ("signet-mobile-key/firmware", "v0.2.0", "manifest.json"),
-            ("signet-mobile-key/firmware", "v0.2.0", "signet_one-0.2.0.bin"),
-            ("signet-mobile-key/firmware", "v0.2.0", "signet_one-0.2.0-ota.bin"),
+            ("signet-mobile-key/firmware", "v0.3.2", "manifest.json"),
+            ("signet-mobile-key/firmware", "v0.3.2", "signet_one-0.3.2.bin"),
+            ("signet-mobile-key/firmware", "v0.3.2", "signet_one-0.3.2-ota.bin"),
         ])
         self.assertTrue((out / "manifest.json").is_file())
-        self.assertEqual((out / "signet_one-0.2.0.bin").read_bytes(), b"firmware")
-        self.assertEqual((out / "signet_one-0.2.0-ota.bin").read_bytes(), b"firmware-ota")
+        self.assertEqual((out / "signet_one-0.3.2.bin").read_bytes(), b"firmware")
+        self.assertEqual((out / "signet_one-0.3.2-ota.bin").read_bytes(), b"firmware-ota")
 
     def test_fetch_firmware_rejects_wrong_manifest_version(self) -> None:
         manifest = self._firmware_manifest(version="9.9.9")
@@ -394,7 +394,7 @@ class MockedReleaseFetchTests(unittest.TestCase):
         with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_firmware(self.config, self.root / "firmware")
-        self.assertIn("does not match pinned '0.2.0'", str(ctx.exception))
+        self.assertIn("does not match pinned '0.3.2'", str(ctx.exception))
 
     def test_fetch_firmware_rejects_manifest_without_pinned_binary(self) -> None:
         manifest = self._firmware_manifest(binary="other.bin")
@@ -409,7 +409,7 @@ class MockedReleaseFetchTests(unittest.TestCase):
         with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_firmware(self.config, self.root / "firmware")
-        self.assertIn("does not reference pinned binary 'signet_one-0.2.0.bin'",
+        self.assertIn("does not reference pinned binary 'signet_one-0.3.2.bin'",
                       str(ctx.exception))
 
     def test_fetch_firmware_rejects_manifest_without_pinned_ota(self) -> None:
@@ -425,7 +425,7 @@ class MockedReleaseFetchTests(unittest.TestCase):
         with mock.patch.object(site_artifacts, "fetch_release_asset", side_effect=fake_fetch):
             with self.assertRaises(site_artifacts.ArtifactError) as ctx:
                 site_artifacts.fetch_firmware(self.config, self.root / "firmware")
-        self.assertIn("does not match pinned OTA asset 'signet_one-0.2.0-ota.bin'",
+        self.assertIn("does not match pinned OTA asset 'signet_one-0.3.2-ota.bin'",
                       str(ctx.exception))
 
     def test_fetch_firmware_rejects_invalid_manifest_json(self) -> None:

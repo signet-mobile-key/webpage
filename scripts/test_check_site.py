@@ -12,9 +12,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import check_site  # noqa: E402
 import site_artifacts  # noqa: E402
 
-VERSION = "0.2.0"
-BIN_NAME = "signet_one-0.2.0.bin"
-OTA_NAME = "signet_one-0.2.0-ota.bin"
+VERSION = "0.3.2"
+BIN_NAME = "signet_one-0.3.2.bin"
+OTA_NAME = "signet_one-0.3.2-ota.bin"
 
 
 def make_config(version: str = VERSION, binary: str | None = None) -> dict:
@@ -87,7 +87,7 @@ def make_fixture(root: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
 <section id="wiring"><h2>Wiring</h2></section>
 <section id="firmware"><h2>Firmware</h2><p>First-time setup. Tailscale and Headscale dual-stack and IPv6-only. Never hold BOOT at power-up. NVS encryption, revocable key. Not tested on hardware.</p></section>
 <section id="agent"><h2>SSH agent</h2><p>The SSH-agent bridge is self-contained with no system VPN. SSH_AUTH_SOCK and askpass use verified TLS.</p></section>
-<section id="flash"><h2>Flash</h2><esp-web-install-button manifest="firmware/manifest.json"></esp-web-install-button><p>v0.2.0</p><code>firmware/signet_one-0.2.0.bin</code></section>
+<section id="flash"><h2>Flash</h2><esp-web-install-button manifest="firmware/manifest.json"></esp-web-install-button><p>v0.3.2</p><code>firmware/signet_one-0.3.2.bin</code></section>
 <section id="status"><h2>Status</h2><p>Pending hardware tests.</p></section>
 </main>
 <script type="module" src="vendor/esp-web-tools/dist/web/install-button.js"></script>
@@ -160,20 +160,20 @@ class CheckSiteTests(unittest.TestCase):
 
     def test_wrong_manifest_version(self) -> None:
         edit_manifest(self.site, version="9.9.9")
-        self.assert_fails("manifest version must be 0.2.0")
+        self.assert_fails("manifest version must be 0.3.2")
 
     def test_wrong_binary_name(self) -> None:
         edit_manifest(self.site, builds=[{
-            "chipFamily": "ESP32-S3", "parts": [{"path": "other_one-0.2.0.bin", "offset": 0}]}])
-        self.assert_fails("manifest part path must be signet_one-0.2.0.bin")
+            "chipFamily": "ESP32-S3", "parts": [{"path": "other_one-0.3.2.bin", "offset": 0}]}])
+        self.assert_fails("manifest part path must be signet_one-0.3.2.bin")
 
     def test_missing_ota_image(self) -> None:
         (self.site / "firmware" / OTA_NAME).unlink()
-        self.assert_fails("missing OTA firmware image: signet_one-0.2.0-ota.bin")
+        self.assert_fails("missing OTA firmware image: signet_one-0.3.2-ota.bin")
 
     def test_wrong_manifest_ota(self) -> None:
         edit_manifest(self.site, ota="other-ota.bin")
-        self.assert_fails("manifest ota must be signet_one-0.2.0-ota.bin")
+        self.assert_fails("manifest ota must be signet_one-0.3.2-ota.bin")
 
     def test_merged_flash_image_as_ota_is_rejected(self) -> None:
         (self.site / "firmware" / OTA_NAME).write_bytes(
@@ -187,7 +187,7 @@ class CheckSiteTests(unittest.TestCase):
 
     def test_version_not_shown_on_page(self) -> None:
         html = (self.site / "index.html").read_text(encoding="utf-8")
-        html = html.replace("v0.2.0", "v9.9.9")
+        html = html.replace("v0.3.2", "v9.9.9")
         (self.site / "index.html").write_text(html, encoding="utf-8")
         self.assert_fails("page does not show firmware version")
 
@@ -227,7 +227,7 @@ class CheckSiteTests(unittest.TestCase):
         edit_manifest(self.site, version=version, ota=ota_name, builds=[{
             "chipFamily": "ESP32-S3", "parts": [{"path": binary, "offset": 0}]}])
         html = (self.site / "index.html").read_text(encoding="utf-8")
-        html = html.replace("v0.2.0", f"v{version}").replace(BIN_NAME, binary)
+        html = html.replace("v0.3.2", f"v{version}").replace(BIN_NAME, binary)
         (self.site / "index.html").write_text(html, encoding="utf-8")
         self.assertEqual(check_site.check_site(self.site, self.repo), [])
 
